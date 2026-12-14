@@ -1,0 +1,20 @@
+{
+  "mode": "full",
+  "database": "FlightsDW",
+  "csv": "flights_sample_3m.csv",
+  "csv_rows": 3000000,
+  "exit_code": 0,
+  "seconds": 688.645,
+  "facts_before": 3000000,
+  "facts_after": 3000000,
+  "facts_added": 0,
+  "log": "full_FlightsDW_20261214_181746.log",
+  "panne_volontaire": false,
+  "bronze_rows": 3000000,
+  "silver_candidates": 3000000,
+  "silver_unique": 3000000,
+  "lignes_rejetees": 0,
+  "doublons_internes": 0,
+  "vols_deja_presents": 3000000,
+  "doublons_ou_deja_presents": 3000000
+}

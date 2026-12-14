@@ -1,0 +1,340 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<job>
+  <name>Vols - flux simples par dimension</name>
+  <connection>
+    <name>FlightsSQL</name>
+    <server>${SQL_HOST}</server>
+    <type>MSSQLNATIVE</type>
+    <access>Native</access>
+    <database>${SQL_DB}</database>
+    <port>${SQL_PORT}</port>
+    <username>${SQL_USER}</username>
+    <password>${FLIGHTS_SQL_PASSWORD}</password>
+    <attributes>
+      <attribute>
+        <code>EXTRA_OPTION_MSSQLNATIVE.encrypt</code>
+        <attribute>true</attribute>
+      </attribute>
+      <attribute>
+        <code>EXTRA_OPTION_MSSQLNATIVE.trustServerCertificate</code>
+        <attribute>true</attribute>
+      </attribute>
+      <attribute>
+        <code>EXTRA_OPTION_MSSQLNATIVE.loginTimeout</code>
+        <attribute>10</attribute>
+      </attribute>
+      <attribute>
+        <code>EXTRA_OPTION_MSSQLNATIVE.useBulkCopyForBatchInsert</code>
+        <attribute>true</attribute>
+      </attribute>
+    </attributes>
+  </connection>
+  <entries>
+    <entry>
+      <name>START</name>
+      <description />
+      <type>SPECIAL</type>
+      <start>Y</start>
+      <dummy>N</dummy>
+      <repeat>N</repeat>
+      <schedulerType>0</schedulerType>
+      <interval>60</interval>
+      <hour>12</hour>
+      <minutes>0</minutes>
+      <weekDay>1</weekDay>
+      <DayOfMonth>1</DayOfMonth>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>70</xloc>
+      <yloc>150</yloc>
+    </entry>
+    <entry>
+      <type>JOB</type>
+      <specification_method>filename</specification_method>
+      <filename>${Internal.Job.Filename.Directory}/01_source_csv.kjb</filename>
+      <jobname />
+      <directory>/</directory>
+      <arg_from_previous>N</arg_from_previous>
+      <params_from_previous>N</params_from_previous>
+      <exec_per_row>N</exec_per_row>
+      <set_logfile>N</set_logfile>
+      <loglevel>Basic</loglevel>
+      <waitingToFinish>Y</waitingToFinish>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <parameters>
+        <pass_all_parameters>Y</pass_all_parameters>
+      </parameters>
+      <name>1 - CSV vers Bronze</name>
+      <description>Ouvrir ce sous-flux pour voir ses etapes.</description>
+      <xloc>290</xloc>
+      <yloc>150</yloc>
+    </entry>
+    <entry>
+      <type>JOB</type>
+      <specification_method>filename</specification_method>
+      <filename>${Internal.Job.Filename.Directory}/02_nettoyer_vols.kjb</filename>
+      <jobname />
+      <directory>/</directory>
+      <arg_from_previous>N</arg_from_previous>
+      <params_from_previous>N</params_from_previous>
+      <exec_per_row>N</exec_per_row>
+      <set_logfile>N</set_logfile>
+      <loglevel>Basic</loglevel>
+      <waitingToFinish>Y</waitingToFinish>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <parameters>
+        <pass_all_parameters>Y</pass_all_parameters>
+      </parameters>
+      <name>2 - Nettoyer les vols</name>
+      <description>Ouvrir ce sous-flux pour voir ses etapes.</description>
+      <xloc>590</xloc>
+      <yloc>150</yloc>
+    </entry>
+    <entry>
+      <type>JOB</type>
+      <specification_method>filename</specification_method>
+      <filename>${Internal.Job.Filename.Directory}/03_dimension_date.kjb</filename>
+      <jobname />
+      <directory>/</directory>
+      <arg_from_previous>N</arg_from_previous>
+      <params_from_previous>N</params_from_previous>
+      <exec_per_row>N</exec_per_row>
+      <set_logfile>N</set_logfile>
+      <loglevel>Basic</loglevel>
+      <waitingToFinish>Y</waitingToFinish>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <parameters>
+        <pass_all_parameters>Y</pass_all_parameters>
+      </parameters>
+      <name>3 - Dimension Date</name>
+      <description>Ouvrir ce sous-flux pour voir ses etapes.</description>
+      <xloc>890</xloc>
+      <yloc>150</yloc>
+    </entry>
+    <entry>
+      <type>JOB</type>
+      <specification_method>filename</specification_method>
+      <filename>${Internal.Job.Filename.Directory}/04_dimension_compagnie.kjb</filename>
+      <jobname />
+      <directory>/</directory>
+      <arg_from_previous>N</arg_from_previous>
+      <params_from_previous>N</params_from_previous>
+      <exec_per_row>N</exec_per_row>
+      <set_logfile>N</set_logfile>
+      <loglevel>Basic</loglevel>
+      <waitingToFinish>Y</waitingToFinish>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <parameters>
+        <pass_all_parameters>Y</pass_all_parameters>
+      </parameters>
+      <name>4 - Dimension Compagnie</name>
+      <description>Ouvrir ce sous-flux pour voir ses etapes.</description>
+      <xloc>890</xloc>
+      <yloc>350</yloc>
+    </entry>
+    <entry>
+      <type>JOB</type>
+      <specification_method>filename</specification_method>
+      <filename>${Internal.Job.Filename.Directory}/05_dimension_aeroport.kjb</filename>
+      <jobname />
+      <directory>/</directory>
+      <arg_from_previous>N</arg_from_previous>
+      <params_from_previous>N</params_from_previous>
+      <exec_per_row>N</exec_per_row>
+      <set_logfile>N</set_logfile>
+      <loglevel>Basic</loglevel>
+      <waitingToFinish>Y</waitingToFinish>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <parameters>
+        <pass_all_parameters>Y</pass_all_parameters>
+      </parameters>
+      <name>5 - Dimension Aéroport</name>
+      <description>Ouvrir ce sous-flux pour voir ses etapes.</description>
+      <xloc>590</xloc>
+      <yloc>350</yloc>
+    </entry>
+    <entry>
+      <type>JOB</type>
+      <specification_method>filename</specification_method>
+      <filename>${Internal.Job.Filename.Directory}/06_dimension_heure.kjb</filename>
+      <jobname />
+      <directory>/</directory>
+      <arg_from_previous>N</arg_from_previous>
+      <params_from_previous>N</params_from_previous>
+      <exec_per_row>N</exec_per_row>
+      <set_logfile>N</set_logfile>
+      <loglevel>Basic</loglevel>
+      <waitingToFinish>Y</waitingToFinish>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <parameters>
+        <pass_all_parameters>Y</pass_all_parameters>
+      </parameters>
+      <name>6 - Dimension Heure</name>
+      <description>Ouvrir ce sous-flux pour voir ses etapes.</description>
+      <xloc>290</xloc>
+      <yloc>350</yloc>
+    </entry>
+    <entry>
+      <type>JOB</type>
+      <specification_method>filename</specification_method>
+      <filename>${Internal.Job.Filename.Directory}/07_dimension_annulation.kjb</filename>
+      <jobname />
+      <directory>/</directory>
+      <arg_from_previous>N</arg_from_previous>
+      <params_from_previous>N</params_from_previous>
+      <exec_per_row>N</exec_per_row>
+      <set_logfile>N</set_logfile>
+      <loglevel>Basic</loglevel>
+      <waitingToFinish>Y</waitingToFinish>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <parameters>
+        <pass_all_parameters>Y</pass_all_parameters>
+      </parameters>
+      <name>7 - Dimension Annulation</name>
+      <description>Ouvrir ce sous-flux pour voir ses etapes.</description>
+      <xloc>290</xloc>
+      <yloc>550</yloc>
+    </entry>
+    <entry>
+      <type>JOB</type>
+      <specification_method>filename</specification_method>
+      <filename>${Internal.Job.Filename.Directory}/08_faits.kjb</filename>
+      <jobname />
+      <directory>/</directory>
+      <arg_from_previous>N</arg_from_previous>
+      <params_from_previous>N</params_from_previous>
+      <exec_per_row>N</exec_per_row>
+      <set_logfile>N</set_logfile>
+      <loglevel>Basic</loglevel>
+      <waitingToFinish>Y</waitingToFinish>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <parameters>
+        <pass_all_parameters>Y</pass_all_parameters>
+      </parameters>
+      <name>8 - Table de faits</name>
+      <description>Ouvrir ce sous-flux pour voir ses etapes.</description>
+      <xloc>590</xloc>
+      <yloc>550</yloc>
+    </entry>
+  </entries>
+  <notepads>
+    <notepad>
+      <note>Ouvrir chaque sous-job : chaque dimension a son propre graphe et trois petits blocs SQL. Schemas communs bronze, silver, gold.</note>
+      <xloc>40</xloc>
+      <yloc>30</yloc>
+      <width>1100</width>
+      <heigth>50</heigth>
+      <fontname>Sans</fontname>
+      <fontsize>11</fontsize>
+      <fontbold>Y</fontbold>
+      <fontitalic>N</fontitalic>
+      <fontcolorred>0</fontcolorred>
+      <fontcolorgreen>70</fontcolorgreen>
+      <fontcolorblue>100</fontcolorblue>
+      <backgroundcolorred>240</backgroundcolorred>
+      <backgroundcolorgreen>248</backgroundcolorgreen>
+      <backgroundcolorblue>255</backgroundcolorblue>
+      <bordercolorred>170</bordercolorred>
+      <bordercolorgreen>190</bordercolorgreen>
+      <bordercolorblue>210</bordercolorblue>
+      <drawshadow>N</drawshadow>
+    </notepad>
+  </notepads>
+  <hops>
+    <hop>
+      <from>START</from>
+      <to>1 - CSV vers Bronze</to>
+      <from_nr>0</from_nr>
+      <to_nr>0</to_nr>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>Y</unconditional>
+    </hop>
+    <hop>
+      <from>1 - CSV vers Bronze</from>
+      <to>2 - Nettoyer les vols</to>
+      <from_nr>0</from_nr>
+      <to_nr>0</to_nr>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+    </hop>
+    <hop>
+      <from>2 - Nettoyer les vols</from>
+      <to>3 - Dimension Date</to>
+      <from_nr>0</from_nr>
+      <to_nr>0</to_nr>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+    </hop>
+    <hop>
+      <from>3 - Dimension Date</from>
+      <to>4 - Dimension Compagnie</to>
+      <from_nr>0</from_nr>
+      <to_nr>0</to_nr>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+    </hop>
+    <hop>
+      <from>4 - Dimension Compagnie</from>
+      <to>5 - Dimension Aéroport</to>
+      <from_nr>0</from_nr>
+      <to_nr>0</to_nr>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+    </hop>
+    <hop>
+      <from>5 - Dimension Aéroport</from>
+      <to>6 - Dimension Heure</to>
+      <from_nr>0</from_nr>
+      <to_nr>0</to_nr>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+    </hop>
+    <hop>
+      <from>6 - Dimension Heure</from>
+      <to>7 - Dimension Annulation</to>
+      <from_nr>0</from_nr>
+      <to_nr>0</to_nr>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+    </hop>
+    <hop>
+      <from>7 - Dimension Annulation</from>
+      <to>8 - Table de faits</to>
+      <from_nr>0</from_nr>
+      <to_nr>0</to_nr>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+    </hop>
+  </hops>
+  <parameters>
+    <parameter>
+      <name>CSV_PATH</name>
+      <default_value>${Internal.Job.Filename.Directory}/../evidence/sample_10000.csv</default_value>
+    </parameter>
+  </parameters>
+</job>

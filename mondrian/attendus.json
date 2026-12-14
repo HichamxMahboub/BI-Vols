@@ -1,0 +1,19 @@
+{
+  "Nb Vols": 3000000,
+  "Nb Annulations": 79140,
+  "Nb Deroutements": 7056,
+  "Nb Non Annules": 2920860,
+  "Nb Vols Evaluables": 2913802,
+  "Nb Vols Ponctuels": 2379939,
+  "Nb Vols Retardes": 533863,
+  "Taux Annulation": 0.02638,
+  "Taux Deroutement": 0.002352,
+  "Taux Ponctualite": 0.8167813049754238,
+  "Taux Retard": 0.18321869502457613,
+  "Ecart Moyen Depart": 10.0957313942,
+  "Ecart Moyen Arrivee": 4.2608581503,
+  "Retard Moyen Arrivee": 67.5262867065,
+  "Distance Moyenne": 810.7195943859,
+  "Duree Moyenne": 136.6205411349,
+  "Temps Moyen En Vol": 112.3108395835
+}

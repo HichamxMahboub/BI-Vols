@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-14",
+  "source": "Résumé terminal communiqué par le propriétaire, pas export brut",
+  "executions": 36,
+  "mesures_retenues": 30,
+  "resultats_valides": true,
+  "resume": [
+    {
+      "moteur": "Metabase",
+      "requete": "KPI globaux",
+      "n": 5,
+      "mediane_ms": 801.328,
+      "min_ms": 796.866,
+      "max_ms": 981.199
+    },
+    {
+      "moteur": "Metabase",
+      "requete": "Vols 2022",
+      "n": 5,
+      "mediane_ms": 74.813,
+      "min_ms": 68.759,
+      "max_ms": 91.356
+    },
+    {
+      "moteur": "Power BI",
+      "requete": "KPI globaux",
+      "n": 5,
+      "mediane_ms": 511.922,
+      "min_ms": 440.71,
+      "max_ms": 512.488
+    },
+    {
+      "moteur": "Power BI",
+      "requete": "Vols 2022",
+      "n": 5,
+      "mediane_ms": 409.8,
+      "min_ms": 402.432,
+      "max_ms": 589.427
+    },
+    {
+      "moteur": "Mondrian",
+      "requete": "KPI globaux",
+      "n": 5,
+      "mediane_ms": 14.263,
+      "min_ms": 10.63,
+      "max_ms": 21.09
+    },
+    {
+      "moteur": "Mondrian",
+      "requete": "Vols 2022",
+      "n": 5,
+      "mediane_ms": 3.284,
+      "min_ms": 3.112,
+      "max_ms": 5.104
+    }
+  ],
+  "limite": "HTTP aller-retour pour Power BI cloud et Metabase local; temps interne JVM pour Mondrian; cache non purgé."
+}

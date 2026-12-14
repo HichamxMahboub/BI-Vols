@@ -1,0 +1,185 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<job>
+  <name>01 - Importer le fichier CSV</name>
+  <connection>
+    <name>FlightsSQL</name>
+    <server>${SQL_HOST}</server>
+    <type>MSSQLNATIVE</type>
+    <access>Native</access>
+    <database>${SQL_DB}</database>
+    <port>${SQL_PORT}</port>
+    <username>${SQL_USER}</username>
+    <password>${FLIGHTS_SQL_PASSWORD}</password>
+    <attributes>
+      <attribute>
+        <code>EXTRA_OPTION_MSSQLNATIVE.encrypt</code>
+        <attribute>true</attribute>
+      </attribute>
+      <attribute>
+        <code>EXTRA_OPTION_MSSQLNATIVE.trustServerCertificate</code>
+        <attribute>true</attribute>
+      </attribute>
+      <attribute>
+        <code>EXTRA_OPTION_MSSQLNATIVE.loginTimeout</code>
+        <attribute>10</attribute>
+      </attribute>
+      <attribute>
+        <code>EXTRA_OPTION_MSSQLNATIVE.useBulkCopyForBatchInsert</code>
+        <attribute>true</attribute>
+      </attribute>
+    </attributes>
+  </connection>
+  <entries>
+    <entry>
+      <name>START</name>
+      <description />
+      <type>SPECIAL</type>
+      <start>Y</start>
+      <dummy>N</dummy>
+      <repeat>N</repeat>
+      <schedulerType>0</schedulerType>
+      <interval>60</interval>
+      <hour>12</hour>
+      <minutes>0</minutes>
+      <weekDay>1</weekDay>
+      <DayOfMonth>1</DayOfMonth>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>70</xloc>
+      <yloc>150</yloc>
+    </entry>
+    <entry>
+      <name>Vider Bronze précédent</name>
+      <description>TRUNCATE TABLE bronze.Flights;</description>
+      <type>SQL</type>
+      <attributes />
+      <sql>TRUNCATE TABLE bronze.Flights;</sql>
+      <useVariableSubstitution>T</useVariableSubstitution>
+      <sqlfromfile>F</sqlfromfile>
+      <sqlfilename />
+      <sendOneStatement>T</sendOneStatement>
+      <connection>FlightsSQL</connection>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>290</xloc>
+      <yloc>150</yloc>
+      <attributes_kjc />
+    </entry>
+    <entry>
+      <name>Lire le CSV vers Bronze</name>
+      <description>Ouvrir ce sous-flux pour voir ses etapes.</description>
+      <type>TRANS</type>
+      <attributes />
+      <specification_method>filename</specification_method>
+      <trans_object_id />
+      <filename>${Internal.Job.Filename.Directory}/00_csv_vers_bronze.ktr</filename>
+      <transname />
+      <arg_from_previous>N</arg_from_previous>
+      <params_from_previous>N</params_from_previous>
+      <exec_per_row>N</exec_per_row>
+      <clear_rows>Y</clear_rows>
+      <clear_files>Y</clear_files>
+      <set_logfile>N</set_logfile>
+      <logfile />
+      <logext />
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <loglevel>Basic</loglevel>
+      <cluster>N</cluster>
+      <slave_server_name />
+      <set_append_logfile>N</set_append_logfile>
+      <wait_until_finished>Y</wait_until_finished>
+      <follow_abort_remote>N</follow_abort_remote>
+      <create_parent_folder>N</create_parent_folder>
+      <logging_remote_work>N</logging_remote_work>
+      <run_configuration />
+      <parameters>
+        <pass_all_parameters>Y</pass_all_parameters>
+      </parameters>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>530</xloc>
+      <yloc>150</yloc>
+      <attributes_kjc />
+    </entry>
+    <entry>
+      <name>Vérifier le fichier chargé</name>
+      <description>IF NOT EXISTS(SELECT 1 FROM bronze.Flights) THROW 52000, 'CSV vide', 1;</description>
+      <type>SQL</type>
+      <attributes />
+      <sql>IF NOT EXISTS(SELECT 1 FROM bronze.Flights) THROW 52000, 'CSV vide', 1;</sql>
+      <useVariableSubstitution>T</useVariableSubstitution>
+      <sqlfromfile>F</sqlfromfile>
+      <sqlfilename />
+      <sendOneStatement>T</sendOneStatement>
+      <connection>FlightsSQL</connection>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>770</xloc>
+      <yloc>150</yloc>
+      <attributes_kjc />
+    </entry>
+  </entries>
+  <notepads>
+    <notepad>
+      <note>Source commune : un fichier CSV. Aucun identifiant de lot. Les valeurs brutes restent consultables dans bronze.Flights.</note>
+      <xloc>40</xloc>
+      <yloc>30</yloc>
+      <width>1100</width>
+      <heigth>50</heigth>
+      <fontname>Sans</fontname>
+      <fontsize>11</fontsize>
+      <fontbold>Y</fontbold>
+      <fontitalic>N</fontitalic>
+      <fontcolorred>0</fontcolorred>
+      <fontcolorgreen>70</fontcolorgreen>
+      <fontcolorblue>100</fontcolorblue>
+      <backgroundcolorred>240</backgroundcolorred>
+      <backgroundcolorgreen>248</backgroundcolorgreen>
+      <backgroundcolorblue>255</backgroundcolorblue>
+      <bordercolorred>170</bordercolorred>
+      <bordercolorgreen>190</bordercolorgreen>
+      <bordercolorblue>210</bordercolorblue>
+      <drawshadow>N</drawshadow>
+    </notepad>
+  </notepads>
+  <hops>
+    <hop>
+      <from>START</from>
+      <to>Vider Bronze précédent</to>
+      <from_nr>0</from_nr>
+      <to_nr>0</to_nr>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>Y</unconditional>
+    </hop>
+    <hop>
+      <from>Vider Bronze précédent</from>
+      <to>Lire le CSV vers Bronze</to>
+      <from_nr>0</from_nr>
+      <to_nr>0</to_nr>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+    </hop>
+    <hop>
+      <from>Lire le CSV vers Bronze</from>
+      <to>Vérifier le fichier chargé</to>
+      <from_nr>0</from_nr>
+      <to_nr>0</to_nr>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+    </hop>
+  </hops>
+  <parameters>
+    <parameter>
+      <name>CSV_PATH</name>
+      <default_value>${Internal.Job.Filename.Directory}/../evidence/sample_10000.csv</default_value>
+    </parameter>
+  </parameters>
+</job>

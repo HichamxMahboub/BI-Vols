@@ -1,0 +1,128 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Schema name="FlightsDW">
+  <Cube name="Vols" defaultMeasure="Nb Vols">
+    <Table name="Fact_Flights" schema="gold" alias="f" />
+    <Dimension name="Calendrier" foreignKey="date_key">
+      <Hierarchy hasAll="true" primaryKey="date_key">
+        <Table name="Dim_Date" schema="gold" alias="d" />
+        <Level name="Annee" column="year" type="Numeric" uniqueMembers="true" />
+        <Level name="Trimestre" column="quarter" type="Numeric" uniqueMembers="false" />
+        <Level name="Mois" column="month" type="Numeric" uniqueMembers="false" />
+        <Level name="Jour" column="date_key" type="Numeric" uniqueMembers="true" nameColumn="full_date" />
+      </Hierarchy>
+    </Dimension>
+    <Dimension name="Compagnie" foreignKey="airline_key">
+      <Hierarchy hasAll="true" primaryKey="airline_key">
+        <Table name="Dim_Airline" schema="gold" alias="a" />
+        <Level name="Compagnie" column="airline_key" type="Numeric" uniqueMembers="true" nameColumn="airline_name" />
+      </Hierarchy>
+    </Dimension>
+    <Dimension name="Depart" foreignKey="origin_airport_key">
+      <Hierarchy hasAll="true" primaryKey="airport_key">
+        <Table name="Dim_Airport" schema="gold" alias="o" />
+        <Level name="Etat" column="state" type="String" uniqueMembers="false" />
+        <Level name="Aeroport" column="airport_code" type="String" uniqueMembers="true" />
+      </Hierarchy>
+    </Dimension>
+    <Dimension name="Arrivee" foreignKey="dest_airport_key">
+      <Hierarchy hasAll="true" primaryKey="airport_key">
+        <Table name="Dim_Airport" schema="gold" alias="a2" />
+        <Level name="Etat" column="state" type="String" uniqueMembers="false" />
+        <Level name="Aeroport" column="airport_code" type="String" uniqueMembers="true" />
+      </Hierarchy>
+    </Dimension>
+    <Dimension name="HeureDepart" foreignKey="CRS_DEP_TIME">
+      <Hierarchy hasAll="true" primaryKey="time_key">
+        <Table name="Dim_Time" schema="gold" alias="hd" />
+        <Level name="Heure" column="hour" type="Numeric" uniqueMembers="true" />
+        <Level name="Horaire" column="time_key" type="Numeric" uniqueMembers="true" nameColumn="time_label" />
+      </Hierarchy>
+    </Dimension>
+    <Dimension name="HeureArrivee" foreignKey="CRS_ARR_TIME">
+      <Hierarchy hasAll="true" primaryKey="time_key">
+        <Table name="Dim_Time" schema="gold" alias="ha" />
+        <Level name="Heure" column="hour" type="Numeric" uniqueMembers="true" />
+        <Level name="Horaire" column="time_key" type="Numeric" uniqueMembers="true" nameColumn="time_label" />
+      </Hierarchy>
+    </Dimension>
+    <Dimension name="Motif" foreignKey="CANCELLATION_CODE">
+      <Hierarchy hasAll="true" primaryKey="cancellation_key">
+        <Table name="Dim_Cancellation" schema="gold" alias="m" />
+        <Level name="Motif" column="cancellation_key" type="String" uniqueMembers="true" nameColumn="reason" />
+      </Hierarchy>
+    </Dimension>
+    <Measure name="Nb Vols" column="flight_id" aggregator="count" formatString="#,##0" />
+    <Measure name="Nb Annulations" aggregator="sum" formatString="#,##0">
+      <MeasureExpression>
+        <SQL dialect="mssql">CASE WHEN f.CANCELLED=1 THEN 1 ELSE 0 END</SQL>
+      </MeasureExpression>
+    </Measure>
+    <Measure name="Nb Deroutements" aggregator="sum" formatString="#,##0">
+      <MeasureExpression>
+        <SQL dialect="mssql">CASE WHEN f.DIVERTED=1 THEN 1 ELSE 0 END</SQL>
+      </MeasureExpression>
+    </Measure>
+    <Measure name="Nb Non Annules" aggregator="sum" formatString="#,##0">
+      <MeasureExpression>
+        <SQL dialect="mssql">CASE WHEN f.CANCELLED=0 THEN 1 ELSE 0 END</SQL>
+      </MeasureExpression>
+    </Measure>
+    <Measure name="Nb Vols Evaluables" aggregator="sum" formatString="#,##0">
+      <MeasureExpression>
+        <SQL dialect="mssql">CASE WHEN f.CANCELLED=0 AND f.DIVERTED=0 AND f.ARR_DELAY IS NOT NULL THEN 1 ELSE 0 END</SQL>
+      </MeasureExpression>
+    </Measure>
+    <Measure name="Nb Vols Ponctuels" aggregator="sum" formatString="#,##0">
+      <MeasureExpression>
+        <SQL dialect="mssql">CASE WHEN f.CANCELLED=0 AND f.DIVERTED=0 AND f.ARR_DELAY&lt;15 THEN 1 ELSE 0 END</SQL>
+      </MeasureExpression>
+    </Measure>
+    <Measure name="Nb Vols Retardes" aggregator="sum" formatString="#,##0">
+      <MeasureExpression>
+        <SQL dialect="mssql">CASE WHEN f.CANCELLED=0 AND f.DIVERTED=0 AND f.ARR_DELAY&gt;=15 THEN 1 ELSE 0 END</SQL>
+      </MeasureExpression>
+    </Measure>
+    <Measure name="Ecart Moyen Depart" aggregator="avg" formatString="#,##0.00">
+      <MeasureExpression>
+        <SQL dialect="mssql">CASE WHEN f.CANCELLED=0 THEN CAST(f.DEP_DELAY AS decimal(28,10)) END</SQL>
+      </MeasureExpression>
+    </Measure>
+    <Measure name="Ecart Moyen Arrivee" aggregator="avg" formatString="#,##0.00">
+      <MeasureExpression>
+        <SQL dialect="mssql">CASE WHEN f.CANCELLED=0 AND f.DIVERTED=0 THEN CAST(f.ARR_DELAY AS decimal(28,10)) END</SQL>
+      </MeasureExpression>
+    </Measure>
+    <Measure name="Retard Moyen Arrivee" aggregator="avg" formatString="#,##0.00">
+      <MeasureExpression>
+        <SQL dialect="mssql">CASE WHEN f.CANCELLED=0 AND f.DIVERTED=0 AND f.ARR_DELAY&gt;=15 THEN CAST(f.ARR_DELAY AS decimal(28,10)) END</SQL>
+      </MeasureExpression>
+    </Measure>
+    <Measure name="Distance Moyenne" aggregator="avg" formatString="#,##0.00">
+      <MeasureExpression>
+        <SQL dialect="mssql">CASE WHEN f.CANCELLED=0 AND f.DIVERTED=0 THEN CAST(f.DISTANCE AS decimal(28,10)) END</SQL>
+      </MeasureExpression>
+    </Measure>
+    <Measure name="Duree Moyenne" aggregator="avg" formatString="#,##0.00">
+      <MeasureExpression>
+        <SQL dialect="mssql">CASE WHEN f.CANCELLED=0 AND f.DIVERTED=0 THEN CAST(f.ELAPSED_TIME AS decimal(28,10)) END</SQL>
+      </MeasureExpression>
+    </Measure>
+    <Measure name="Temps Moyen En Vol" aggregator="avg" formatString="#,##0.00">
+      <MeasureExpression>
+        <SQL dialect="mssql">CASE WHEN f.CANCELLED=0 AND f.DIVERTED=0 THEN CAST(f.AIR_TIME AS decimal(28,10)) END</SQL>
+      </MeasureExpression>
+    </Measure>
+    <CalculatedMember name="Taux Annulation" dimension="Measures" formatString="0.00%">
+      <Formula>Iif([Measures].[Nb Vols] = 0, NULL, [Measures].[Nb Annulations] / [Measures].[Nb Vols])</Formula>
+    </CalculatedMember>
+    <CalculatedMember name="Taux Deroutement" dimension="Measures" formatString="0.00%">
+      <Formula>Iif([Measures].[Nb Vols] = 0, NULL, [Measures].[Nb Deroutements] / [Measures].[Nb Vols])</Formula>
+    </CalculatedMember>
+    <CalculatedMember name="Taux Ponctualite" dimension="Measures" formatString="0.00%">
+      <Formula>Iif([Measures].[Nb Vols Evaluables] = 0, NULL, [Measures].[Nb Vols Ponctuels] / [Measures].[Nb Vols Evaluables])</Formula>
+    </CalculatedMember>
+    <CalculatedMember name="Taux Retard" dimension="Measures" formatString="0.00%">
+      <Formula>Iif([Measures].[Nb Vols Evaluables] = 0, NULL, [Measures].[Nb Vols Retardes] / [Measures].[Nb Vols Evaluables])</Formula>
+    </CalculatedMember>
+  </Cube>
+</Schema>

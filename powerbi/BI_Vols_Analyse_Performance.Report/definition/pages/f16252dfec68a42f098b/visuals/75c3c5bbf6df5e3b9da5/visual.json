@@ -1,0 +1,257 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "75c3c5bbf6df5e3b9da5",
+  "position": {
+    "x": 32,
+    "y": 692,
+    "z": 11000,
+    "height": 298,
+    "width": 1856,
+    "tabOrder": 11000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "AeroportDepart"
+                    }
+                  },
+                  "Property": "Code"
+                }
+              },
+              "queryRef": "AeroportDepart.Code",
+              "nativeQueryRef": "Code départ",
+              "displayName": "Code départ"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "AeroportArrivee"
+                    }
+                  },
+                  "Property": "Code"
+                }
+              },
+              "queryRef": "AeroportArrivee.Code",
+              "nativeQueryRef": "Code arrivée",
+              "displayName": "Code arrivée"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Vols"
+                    }
+                  },
+                  "Property": "Nb Vols"
+                }
+              },
+              "queryRef": "Vols.Nb Vols",
+              "nativeQueryRef": "Nb Vols"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Vols"
+                    }
+                  },
+                  "Property": "Taux Ponctualite"
+                }
+              },
+              "queryRef": "Vols.Taux Ponctualite",
+              "nativeQueryRef": "Taux Ponctualite"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Vols"
+                    }
+                  },
+                  "Property": "Taux Annulation"
+                }
+              },
+              "queryRef": "Vols.Taux Annulation",
+              "nativeQueryRef": "Taux Annulation"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Vols"
+                    }
+                  },
+                  "Property": "Distance Moyenne"
+                }
+              },
+              "queryRef": "Vols.Distance Moyenne",
+              "nativeQueryRef": "Distance Moyenne"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Vols"
+                    }
+                  },
+                  "Property": "Duree Moyenne"
+                }
+              },
+              "queryRef": "Vols.Duree Moyenne",
+              "nativeQueryRef": "Duree Moyenne"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Vols"
+                  }
+                },
+                "Property": "Nb Vols"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#DCE4EE'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Itinéraires : départ × arrivée'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#142B45'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "16D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

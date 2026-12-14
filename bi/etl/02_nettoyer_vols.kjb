@@ -1,0 +1,483 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<job>
+  <name>02 - Nettoyer et dédoublonner les vols</name>
+  <connection>
+    <name>FlightsSQL</name>
+    <server>${SQL_HOST}</server>
+    <type>MSSQLNATIVE</type>
+    <access>Native</access>
+    <database>${SQL_DB}</database>
+    <port>${SQL_PORT}</port>
+    <username>${SQL_USER}</username>
+    <password>${FLIGHTS_SQL_PASSWORD}</password>
+    <attributes>
+      <attribute>
+        <code>EXTRA_OPTION_MSSQLNATIVE.encrypt</code>
+        <attribute>true</attribute>
+      </attribute>
+      <attribute>
+        <code>EXTRA_OPTION_MSSQLNATIVE.trustServerCertificate</code>
+        <attribute>true</attribute>
+      </attribute>
+      <attribute>
+        <code>EXTRA_OPTION_MSSQLNATIVE.loginTimeout</code>
+        <attribute>10</attribute>
+      </attribute>
+      <attribute>
+        <code>EXTRA_OPTION_MSSQLNATIVE.useBulkCopyForBatchInsert</code>
+        <attribute>true</attribute>
+      </attribute>
+    </attributes>
+  </connection>
+  <entries>
+    <entry>
+      <name>START</name>
+      <description />
+      <type>SPECIAL</type>
+      <start>Y</start>
+      <dummy>N</dummy>
+      <repeat>N</repeat>
+      <schedulerType>0</schedulerType>
+      <interval>60</interval>
+      <hour>12</hour>
+      <minutes>0</minutes>
+      <weekDay>1</weekDay>
+      <DayOfMonth>1</DayOfMonth>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>70</xloc>
+      <yloc>150</yloc>
+    </entry>
+    <entry>
+      <name>1 - Typer les colonnes</name>
+      <description>TRUNCATE TABLE silver.Candidats;
+INSERT INTO silver.Candidats(ligne_source, [FL_DATE], [AIRLINE], [AIRLINE_DOT], [AIRLINE_CODE], [DOT_CODE], [FL_NUMBER], [ORIGIN], [ORIGIN_CITY], [DEST], [DEST_CITY], [CRS_DEP_TIME], [DEP_TIME], [DEP_DELAY], [TAXI_OUT], [WHEELS_OFF], [WHEELS_ON], [TAXI_IN], [CRS_ARR_TIME], [ARR_TIME], [ARR_DELAY], [CANCELLED], [CANCELLATION_CODE], [DIVERTED], [CRS_ELAPSED_TIME], [ELAPSED_TIME], [AIR_TIME], [DISTANCE], [DELAY_DUE_CARRIER], [DELAY_DUE_WEATHER], [DELAY_DUE_NAS], [DELAY_DUE_SECURITY], [DELAY_DUE_LATE_AIRCRAFT])
+SELECT ligne_source,
+  TRY_CONVERT(date, [FL_DATE], 23) AS [FL_DATE],
+  NULLIF(LTRIM(RTRIM([AIRLINE])), N'') AS [AIRLINE],
+  NULLIF(LTRIM(RTRIM([AIRLINE_DOT])), N'') AS [AIRLINE_DOT],
+  NULLIF(LTRIM(RTRIM([AIRLINE_CODE])), N'') AS [AIRLINE_CODE],
+  TRY_CONVERT(decimal(18,2), NULLIF([DOT_CODE], N'')) AS [DOT_CODE],
+  TRY_CONVERT(decimal(18,2), NULLIF([FL_NUMBER], N'')) AS [FL_NUMBER],
+  NULLIF(LTRIM(RTRIM([ORIGIN])), N'') AS [ORIGIN],
+  NULLIF(LTRIM(RTRIM([ORIGIN_CITY])), N'') AS [ORIGIN_CITY],
+  NULLIF(LTRIM(RTRIM([DEST])), N'') AS [DEST],
+  NULLIF(LTRIM(RTRIM([DEST_CITY])), N'') AS [DEST_CITY],
+  TRY_CONVERT(decimal(18,2), NULLIF([CRS_DEP_TIME], N'')) AS [CRS_DEP_TIME],
+  TRY_CONVERT(decimal(18,2), NULLIF([DEP_TIME], N'')) AS [DEP_TIME],
+  TRY_CONVERT(decimal(18,2), NULLIF([DEP_DELAY], N'')) AS [DEP_DELAY],
+  TRY_CONVERT(decimal(18,2), NULLIF([TAXI_OUT], N'')) AS [TAXI_OUT],
+  TRY_CONVERT(decimal(18,2), NULLIF([WHEELS_OFF], N'')) AS [WHEELS_OFF],
+  TRY_CONVERT(decimal(18,2), NULLIF([WHEELS_ON], N'')) AS [WHEELS_ON],
+  TRY_CONVERT(decimal(18,2), NULLIF([TAXI_IN], N'')) AS [TAXI_IN],
+  TRY_CONVERT(decimal(18,2), NULLIF([CRS_ARR_TIME], N'')) AS [CRS_ARR_TIME],
+  TRY_CONVERT(decimal(18,2), NULLIF([ARR_TIME], N'')) AS [ARR_TIME],
+  TRY_CONVERT(decimal(18,2), NULLIF([ARR_DELAY], N'')) AS [ARR_DELAY],
+  TRY_CONVERT(decimal(18,2), NULLIF([CANCELLED], N'')) AS [CANCELLED],
+  NULLIF(LTRIM(RTRIM([CANCELLATION_CODE])), N'') AS [CANCELLATION_CODE],
+  TRY_CONVERT(decimal(18,2), NULLIF([DIVERTED], N'')) AS [DIVERTED],
+  TRY_CONVERT(decimal(18,2), NULLIF([CRS_ELAPSED_TIME], N'')) AS [CRS_ELAPSED_TIME],
+  TRY_CONVERT(decimal(18,2), NULLIF([ELAPSED_TIME], N'')) AS [ELAPSED_TIME],
+  TRY_CONVERT(decimal(18,2), NULLIF([AIR_TIME], N'')) AS [AIR_TIME],
+  TRY_CONVERT(decimal(18,2), NULLIF([DISTANCE], N'')) AS [DISTANCE],
+  TRY_CONVERT(decimal(18,2), NULLIF([DELAY_DUE_CARRIER], N'')) AS [DELAY_DUE_CARRIER],
+  TRY_CONVERT(decimal(18,2), NULLIF([DELAY_DUE_WEATHER], N'')) AS [DELAY_DUE_WEATHER],
+  TRY_CONVERT(decimal(18,2), NULLIF([DELAY_DUE_NAS], N'')) AS [DELAY_DUE_NAS],
+  TRY_CONVERT(decimal(18,2), NULLIF([DELAY_DUE_SECURITY], N'')) AS [DELAY_DUE_SECURITY],
+  TRY_CONVERT(decimal(18,2), NULLIF([DELAY_DUE_LATE_AIRCRAFT], N'')) AS [DELAY_DUE_LATE_AIRCRAFT]
+FROM bronze.Flights;
+</description>
+      <type>SQL</type>
+      <attributes />
+      <sql>TRUNCATE TABLE silver.Candidats;
+INSERT INTO silver.Candidats(ligne_source, [FL_DATE], [AIRLINE], [AIRLINE_DOT], [AIRLINE_CODE], [DOT_CODE], [FL_NUMBER], [ORIGIN], [ORIGIN_CITY], [DEST], [DEST_CITY], [CRS_DEP_TIME], [DEP_TIME], [DEP_DELAY], [TAXI_OUT], [WHEELS_OFF], [WHEELS_ON], [TAXI_IN], [CRS_ARR_TIME], [ARR_TIME], [ARR_DELAY], [CANCELLED], [CANCELLATION_CODE], [DIVERTED], [CRS_ELAPSED_TIME], [ELAPSED_TIME], [AIR_TIME], [DISTANCE], [DELAY_DUE_CARRIER], [DELAY_DUE_WEATHER], [DELAY_DUE_NAS], [DELAY_DUE_SECURITY], [DELAY_DUE_LATE_AIRCRAFT])
+SELECT ligne_source,
+  TRY_CONVERT(date, [FL_DATE], 23) AS [FL_DATE],
+  NULLIF(LTRIM(RTRIM([AIRLINE])), N'') AS [AIRLINE],
+  NULLIF(LTRIM(RTRIM([AIRLINE_DOT])), N'') AS [AIRLINE_DOT],
+  NULLIF(LTRIM(RTRIM([AIRLINE_CODE])), N'') AS [AIRLINE_CODE],
+  TRY_CONVERT(decimal(18,2), NULLIF([DOT_CODE], N'')) AS [DOT_CODE],
+  TRY_CONVERT(decimal(18,2), NULLIF([FL_NUMBER], N'')) AS [FL_NUMBER],
+  NULLIF(LTRIM(RTRIM([ORIGIN])), N'') AS [ORIGIN],
+  NULLIF(LTRIM(RTRIM([ORIGIN_CITY])), N'') AS [ORIGIN_CITY],
+  NULLIF(LTRIM(RTRIM([DEST])), N'') AS [DEST],
+  NULLIF(LTRIM(RTRIM([DEST_CITY])), N'') AS [DEST_CITY],
+  TRY_CONVERT(decimal(18,2), NULLIF([CRS_DEP_TIME], N'')) AS [CRS_DEP_TIME],
+  TRY_CONVERT(decimal(18,2), NULLIF([DEP_TIME], N'')) AS [DEP_TIME],
+  TRY_CONVERT(decimal(18,2), NULLIF([DEP_DELAY], N'')) AS [DEP_DELAY],
+  TRY_CONVERT(decimal(18,2), NULLIF([TAXI_OUT], N'')) AS [TAXI_OUT],
+  TRY_CONVERT(decimal(18,2), NULLIF([WHEELS_OFF], N'')) AS [WHEELS_OFF],
+  TRY_CONVERT(decimal(18,2), NULLIF([WHEELS_ON], N'')) AS [WHEELS_ON],
+  TRY_CONVERT(decimal(18,2), NULLIF([TAXI_IN], N'')) AS [TAXI_IN],
+  TRY_CONVERT(decimal(18,2), NULLIF([CRS_ARR_TIME], N'')) AS [CRS_ARR_TIME],
+  TRY_CONVERT(decimal(18,2), NULLIF([ARR_TIME], N'')) AS [ARR_TIME],
+  TRY_CONVERT(decimal(18,2), NULLIF([ARR_DELAY], N'')) AS [ARR_DELAY],
+  TRY_CONVERT(decimal(18,2), NULLIF([CANCELLED], N'')) AS [CANCELLED],
+  NULLIF(LTRIM(RTRIM([CANCELLATION_CODE])), N'') AS [CANCELLATION_CODE],
+  TRY_CONVERT(decimal(18,2), NULLIF([DIVERTED], N'')) AS [DIVERTED],
+  TRY_CONVERT(decimal(18,2), NULLIF([CRS_ELAPSED_TIME], N'')) AS [CRS_ELAPSED_TIME],
+  TRY_CONVERT(decimal(18,2), NULLIF([ELAPSED_TIME], N'')) AS [ELAPSED_TIME],
+  TRY_CONVERT(decimal(18,2), NULLIF([AIR_TIME], N'')) AS [AIR_TIME],
+  TRY_CONVERT(decimal(18,2), NULLIF([DISTANCE], N'')) AS [DISTANCE],
+  TRY_CONVERT(decimal(18,2), NULLIF([DELAY_DUE_CARRIER], N'')) AS [DELAY_DUE_CARRIER],
+  TRY_CONVERT(decimal(18,2), NULLIF([DELAY_DUE_WEATHER], N'')) AS [DELAY_DUE_WEATHER],
+  TRY_CONVERT(decimal(18,2), NULLIF([DELAY_DUE_NAS], N'')) AS [DELAY_DUE_NAS],
+  TRY_CONVERT(decimal(18,2), NULLIF([DELAY_DUE_SECURITY], N'')) AS [DELAY_DUE_SECURITY],
+  TRY_CONVERT(decimal(18,2), NULLIF([DELAY_DUE_LATE_AIRCRAFT], N'')) AS [DELAY_DUE_LATE_AIRCRAFT]
+FROM bronze.Flights;
+</sql>
+      <useVariableSubstitution>T</useVariableSubstitution>
+      <sqlfromfile>F</sqlfromfile>
+      <sqlfilename />
+      <sendOneStatement>T</sendOneStatement>
+      <connection>FlightsSQL</connection>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>290</xloc>
+      <yloc>150</yloc>
+      <attributes_kjc />
+    </entry>
+    <entry>
+      <name>2 - Contrôler les valeurs</name>
+      <description>UPDATE c
+SET erreur = 'INVALID_TYPE_OR_DOMAIN'
+FROM silver.Candidats c
+JOIN bronze.Flights b ON b.ligne_source = c.ligne_source
+WHERE c.FL_DATE IS NULL OR YEAR(c.FL_DATE) NOT BETWEEN 2019 AND 2023
+   OR c.[DOT_CODE] IS NULL
+   OR c.[AIRLINE_CODE] IS NULL
+   OR c.[FL_NUMBER] IS NULL
+   OR c.[ORIGIN] IS NULL
+   OR c.[DEST] IS NULL
+   OR c.[CRS_DEP_TIME] IS NULL
+   OR c.[CRS_ARR_TIME] IS NULL
+   OR c.[CANCELLED] IS NULL
+   OR c.[DIVERTED] IS NULL
+   OR (NULLIF(b.[DOT_CODE], N'') IS NOT NULL AND c.[DOT_CODE] IS NULL)
+   OR (NULLIF(b.[FL_NUMBER], N'') IS NOT NULL AND c.[FL_NUMBER] IS NULL)
+   OR (NULLIF(b.[CRS_DEP_TIME], N'') IS NOT NULL AND c.[CRS_DEP_TIME] IS NULL)
+   OR (NULLIF(b.[DEP_TIME], N'') IS NOT NULL AND c.[DEP_TIME] IS NULL)
+   OR (NULLIF(b.[DEP_DELAY], N'') IS NOT NULL AND c.[DEP_DELAY] IS NULL)
+   OR (NULLIF(b.[TAXI_OUT], N'') IS NOT NULL AND c.[TAXI_OUT] IS NULL)
+   OR (NULLIF(b.[WHEELS_OFF], N'') IS NOT NULL AND c.[WHEELS_OFF] IS NULL)
+   OR (NULLIF(b.[WHEELS_ON], N'') IS NOT NULL AND c.[WHEELS_ON] IS NULL)
+   OR (NULLIF(b.[TAXI_IN], N'') IS NOT NULL AND c.[TAXI_IN] IS NULL)
+   OR (NULLIF(b.[CRS_ARR_TIME], N'') IS NOT NULL AND c.[CRS_ARR_TIME] IS NULL)
+   OR (NULLIF(b.[ARR_TIME], N'') IS NOT NULL AND c.[ARR_TIME] IS NULL)
+   OR (NULLIF(b.[ARR_DELAY], N'') IS NOT NULL AND c.[ARR_DELAY] IS NULL)
+   OR (NULLIF(b.[CANCELLED], N'') IS NOT NULL AND c.[CANCELLED] IS NULL)
+   OR (NULLIF(b.[DIVERTED], N'') IS NOT NULL AND c.[DIVERTED] IS NULL)
+   OR (NULLIF(b.[CRS_ELAPSED_TIME], N'') IS NOT NULL AND c.[CRS_ELAPSED_TIME] IS NULL)
+   OR (NULLIF(b.[ELAPSED_TIME], N'') IS NOT NULL AND c.[ELAPSED_TIME] IS NULL)
+   OR (NULLIF(b.[AIR_TIME], N'') IS NOT NULL AND c.[AIR_TIME] IS NULL)
+   OR (NULLIF(b.[DISTANCE], N'') IS NOT NULL AND c.[DISTANCE] IS NULL)
+   OR (NULLIF(b.[DELAY_DUE_CARRIER], N'') IS NOT NULL AND c.[DELAY_DUE_CARRIER] IS NULL)
+   OR (NULLIF(b.[DELAY_DUE_WEATHER], N'') IS NOT NULL AND c.[DELAY_DUE_WEATHER] IS NULL)
+   OR (NULLIF(b.[DELAY_DUE_NAS], N'') IS NOT NULL AND c.[DELAY_DUE_NAS] IS NULL)
+   OR (NULLIF(b.[DELAY_DUE_SECURITY], N'') IS NOT NULL AND c.[DELAY_DUE_SECURITY] IS NULL)
+   OR (NULLIF(b.[DELAY_DUE_LATE_AIRCRAFT], N'') IS NOT NULL AND c.[DELAY_DUE_LATE_AIRCRAFT] IS NULL)
+   OR c.[CANCELLED] NOT IN (0,1)
+   OR c.[DIVERTED] NOT IN (0,1)
+   OR c.CANCELLATION_CODE NOT IN ('A','B','C','D')
+   OR LEN(c.[AIRLINE_CODE]) &gt; 10
+   OR LEN(c.[ORIGIN]) &gt; 10
+   OR LEN(c.[DEST]) &gt; 10
+   OR (c.[CRS_DEP_TIME] &lt;&gt; FLOOR(c.[CRS_DEP_TIME]))
+   OR (c.[CRS_ARR_TIME] &lt;&gt; FLOOR(c.[CRS_ARR_TIME]))
+   OR (c.[FL_NUMBER] &lt;&gt; FLOOR(c.[FL_NUMBER]))
+   OR (c.[DOT_CODE] &lt;&gt; FLOOR(c.[DOT_CODE]))
+   OR (c.[WHEELS_OFF] &lt;&gt; FLOOR(c.[WHEELS_OFF]))
+   OR (c.[WHEELS_ON] &lt;&gt; FLOOR(c.[WHEELS_ON]))
+   OR (c.[ARR_TIME] &lt;&gt; FLOOR(c.[ARR_TIME]))
+   OR (c.[DEP_TIME] &lt;&gt; FLOOR(c.[DEP_TIME]))
+   OR (c.[CRS_DEP_TIME] &lt; 0 OR c.[CRS_DEP_TIME] &gt; 2400 OR (c.[CRS_DEP_TIME] &lt;&gt; 2400 AND CONVERT(int,c.[CRS_DEP_TIME]) % 100 &gt; 59))
+   OR (c.[CRS_ARR_TIME] &lt; 0 OR c.[CRS_ARR_TIME] &gt; 2400 OR (c.[CRS_ARR_TIME] &lt;&gt; 2400 AND CONVERT(int,c.[CRS_ARR_TIME]) % 100 &gt; 59))
+   OR (c.[DEP_TIME] &lt; 0 OR c.[DEP_TIME] &gt; 2400 OR (c.[DEP_TIME] &lt;&gt; 2400 AND CONVERT(int,c.[DEP_TIME]) % 100 &gt; 59))
+   OR (c.[ARR_TIME] &lt; 0 OR c.[ARR_TIME] &gt; 2400 OR (c.[ARR_TIME] &lt;&gt; 2400 AND CONVERT(int,c.[ARR_TIME]) % 100 &gt; 59))
+   OR (c.[WHEELS_OFF] &lt; 0 OR c.[WHEELS_OFF] &gt; 2400 OR (c.[WHEELS_OFF] &lt;&gt; 2400 AND CONVERT(int,c.[WHEELS_OFF]) % 100 &gt; 59))
+   OR (c.[WHEELS_ON] &lt; 0 OR c.[WHEELS_ON] &gt; 2400 OR (c.[WHEELS_ON] &lt;&gt; 2400 AND CONVERT(int,c.[WHEELS_ON]) % 100 &gt; 59));
+</description>
+      <type>SQL</type>
+      <attributes />
+      <sql>UPDATE c
+SET erreur = 'INVALID_TYPE_OR_DOMAIN'
+FROM silver.Candidats c
+JOIN bronze.Flights b ON b.ligne_source = c.ligne_source
+WHERE c.FL_DATE IS NULL OR YEAR(c.FL_DATE) NOT BETWEEN 2019 AND 2023
+   OR c.[DOT_CODE] IS NULL
+   OR c.[AIRLINE_CODE] IS NULL
+   OR c.[FL_NUMBER] IS NULL
+   OR c.[ORIGIN] IS NULL
+   OR c.[DEST] IS NULL
+   OR c.[CRS_DEP_TIME] IS NULL
+   OR c.[CRS_ARR_TIME] IS NULL
+   OR c.[CANCELLED] IS NULL
+   OR c.[DIVERTED] IS NULL
+   OR (NULLIF(b.[DOT_CODE], N'') IS NOT NULL AND c.[DOT_CODE] IS NULL)
+   OR (NULLIF(b.[FL_NUMBER], N'') IS NOT NULL AND c.[FL_NUMBER] IS NULL)
+   OR (NULLIF(b.[CRS_DEP_TIME], N'') IS NOT NULL AND c.[CRS_DEP_TIME] IS NULL)
+   OR (NULLIF(b.[DEP_TIME], N'') IS NOT NULL AND c.[DEP_TIME] IS NULL)
+   OR (NULLIF(b.[DEP_DELAY], N'') IS NOT NULL AND c.[DEP_DELAY] IS NULL)
+   OR (NULLIF(b.[TAXI_OUT], N'') IS NOT NULL AND c.[TAXI_OUT] IS NULL)
+   OR (NULLIF(b.[WHEELS_OFF], N'') IS NOT NULL AND c.[WHEELS_OFF] IS NULL)
+   OR (NULLIF(b.[WHEELS_ON], N'') IS NOT NULL AND c.[WHEELS_ON] IS NULL)
+   OR (NULLIF(b.[TAXI_IN], N'') IS NOT NULL AND c.[TAXI_IN] IS NULL)
+   OR (NULLIF(b.[CRS_ARR_TIME], N'') IS NOT NULL AND c.[CRS_ARR_TIME] IS NULL)
+   OR (NULLIF(b.[ARR_TIME], N'') IS NOT NULL AND c.[ARR_TIME] IS NULL)
+   OR (NULLIF(b.[ARR_DELAY], N'') IS NOT NULL AND c.[ARR_DELAY] IS NULL)
+   OR (NULLIF(b.[CANCELLED], N'') IS NOT NULL AND c.[CANCELLED] IS NULL)
+   OR (NULLIF(b.[DIVERTED], N'') IS NOT NULL AND c.[DIVERTED] IS NULL)
+   OR (NULLIF(b.[CRS_ELAPSED_TIME], N'') IS NOT NULL AND c.[CRS_ELAPSED_TIME] IS NULL)
+   OR (NULLIF(b.[ELAPSED_TIME], N'') IS NOT NULL AND c.[ELAPSED_TIME] IS NULL)
+   OR (NULLIF(b.[AIR_TIME], N'') IS NOT NULL AND c.[AIR_TIME] IS NULL)
+   OR (NULLIF(b.[DISTANCE], N'') IS NOT NULL AND c.[DISTANCE] IS NULL)
+   OR (NULLIF(b.[DELAY_DUE_CARRIER], N'') IS NOT NULL AND c.[DELAY_DUE_CARRIER] IS NULL)
+   OR (NULLIF(b.[DELAY_DUE_WEATHER], N'') IS NOT NULL AND c.[DELAY_DUE_WEATHER] IS NULL)
+   OR (NULLIF(b.[DELAY_DUE_NAS], N'') IS NOT NULL AND c.[DELAY_DUE_NAS] IS NULL)
+   OR (NULLIF(b.[DELAY_DUE_SECURITY], N'') IS NOT NULL AND c.[DELAY_DUE_SECURITY] IS NULL)
+   OR (NULLIF(b.[DELAY_DUE_LATE_AIRCRAFT], N'') IS NOT NULL AND c.[DELAY_DUE_LATE_AIRCRAFT] IS NULL)
+   OR c.[CANCELLED] NOT IN (0,1)
+   OR c.[DIVERTED] NOT IN (0,1)
+   OR c.CANCELLATION_CODE NOT IN ('A','B','C','D')
+   OR LEN(c.[AIRLINE_CODE]) &gt; 10
+   OR LEN(c.[ORIGIN]) &gt; 10
+   OR LEN(c.[DEST]) &gt; 10
+   OR (c.[CRS_DEP_TIME] &lt;&gt; FLOOR(c.[CRS_DEP_TIME]))
+   OR (c.[CRS_ARR_TIME] &lt;&gt; FLOOR(c.[CRS_ARR_TIME]))
+   OR (c.[FL_NUMBER] &lt;&gt; FLOOR(c.[FL_NUMBER]))
+   OR (c.[DOT_CODE] &lt;&gt; FLOOR(c.[DOT_CODE]))
+   OR (c.[WHEELS_OFF] &lt;&gt; FLOOR(c.[WHEELS_OFF]))
+   OR (c.[WHEELS_ON] &lt;&gt; FLOOR(c.[WHEELS_ON]))
+   OR (c.[ARR_TIME] &lt;&gt; FLOOR(c.[ARR_TIME]))
+   OR (c.[DEP_TIME] &lt;&gt; FLOOR(c.[DEP_TIME]))
+   OR (c.[CRS_DEP_TIME] &lt; 0 OR c.[CRS_DEP_TIME] &gt; 2400 OR (c.[CRS_DEP_TIME] &lt;&gt; 2400 AND CONVERT(int,c.[CRS_DEP_TIME]) % 100 &gt; 59))
+   OR (c.[CRS_ARR_TIME] &lt; 0 OR c.[CRS_ARR_TIME] &gt; 2400 OR (c.[CRS_ARR_TIME] &lt;&gt; 2400 AND CONVERT(int,c.[CRS_ARR_TIME]) % 100 &gt; 59))
+   OR (c.[DEP_TIME] &lt; 0 OR c.[DEP_TIME] &gt; 2400 OR (c.[DEP_TIME] &lt;&gt; 2400 AND CONVERT(int,c.[DEP_TIME]) % 100 &gt; 59))
+   OR (c.[ARR_TIME] &lt; 0 OR c.[ARR_TIME] &gt; 2400 OR (c.[ARR_TIME] &lt;&gt; 2400 AND CONVERT(int,c.[ARR_TIME]) % 100 &gt; 59))
+   OR (c.[WHEELS_OFF] &lt; 0 OR c.[WHEELS_OFF] &gt; 2400 OR (c.[WHEELS_OFF] &lt;&gt; 2400 AND CONVERT(int,c.[WHEELS_OFF]) % 100 &gt; 59))
+   OR (c.[WHEELS_ON] &lt; 0 OR c.[WHEELS_ON] &gt; 2400 OR (c.[WHEELS_ON] &lt;&gt; 2400 AND CONVERT(int,c.[WHEELS_ON]) % 100 &gt; 59));
+</sql>
+      <useVariableSubstitution>T</useVariableSubstitution>
+      <sqlfromfile>F</sqlfromfile>
+      <sqlfilename />
+      <sendOneStatement>T</sendOneStatement>
+      <connection>FlightsSQL</connection>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>590</xloc>
+      <yloc>150</yloc>
+      <attributes_kjc />
+    </entry>
+    <entry>
+      <name>3 - Rejeter les erreurs</name>
+      <description>TRUNCATE TABLE silver.Rejets;
+INSERT INTO silver.Rejets(ligne_source, motif, donnees_brutes)
+SELECT c.ligne_source, c.erreur,
+       (SELECT b.* FOR JSON PATH, WITHOUT_ARRAY_WRAPPER)
+FROM silver.Candidats c
+JOIN bronze.Flights b ON b.ligne_source = c.ligne_source
+WHERE c.erreur IS NOT NULL;
+</description>
+      <type>SQL</type>
+      <attributes />
+      <sql>TRUNCATE TABLE silver.Rejets;
+INSERT INTO silver.Rejets(ligne_source, motif, donnees_brutes)
+SELECT c.ligne_source, c.erreur,
+       (SELECT b.* FOR JSON PATH, WITHOUT_ARRAY_WRAPPER)
+FROM silver.Candidats c
+JOIN bronze.Flights b ON b.ligne_source = c.ligne_source
+WHERE c.erreur IS NOT NULL;
+</sql>
+      <useVariableSubstitution>T</useVariableSubstitution>
+      <sqlfromfile>F</sqlfromfile>
+      <sqlfilename />
+      <sendOneStatement>T</sendOneStatement>
+      <connection>FlightsSQL</connection>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>890</xloc>
+      <yloc>150</yloc>
+      <attributes_kjc />
+    </entry>
+    <entry>
+      <name>4 - Rejeter les contradictions</name>
+      <description>-- Une cle de vol ne doit pas decrire plusieurs versions differentes.
+WITH versions AS (
+ SELECT DISTINCT [FL_DATE], [AIRLINE], [AIRLINE_DOT], [AIRLINE_CODE], [DOT_CODE], [FL_NUMBER], [ORIGIN], [ORIGIN_CITY], [DEST], [DEST_CITY], [CRS_DEP_TIME], [DEP_TIME], [DEP_DELAY], [TAXI_OUT], [WHEELS_OFF], [WHEELS_ON], [TAXI_IN], [CRS_ARR_TIME], [ARR_TIME], [ARR_DELAY], [CANCELLED], [CANCELLATION_CODE], [DIVERTED], [CRS_ELAPSED_TIME], [ELAPSED_TIME], [AIR_TIME], [DISTANCE], [DELAY_DUE_CARRIER], [DELAY_DUE_WEATHER], [DELAY_DUE_NAS], [DELAY_DUE_SECURITY], [DELAY_DUE_LATE_AIRCRAFT]
+ FROM silver.Candidats WHERE erreur IS NULL
+), conflits AS (
+ SELECT [FL_DATE], [DOT_CODE], [AIRLINE_CODE], [FL_NUMBER], [ORIGIN], [DEST], [CRS_DEP_TIME]
+ FROM versions
+ GROUP BY [FL_DATE], [DOT_CODE], [AIRLINE_CODE], [FL_NUMBER], [ORIGIN], [DEST], [CRS_DEP_TIME]
+ HAVING COUNT_BIG(*) &gt; 1
+)
+INSERT INTO silver.Rejets(ligne_source, motif, donnees_brutes)
+SELECT c.ligne_source, 'CONFLICTING_FLIGHT_KEY',
+       (SELECT b.* FOR JSON PATH, WITHOUT_ARRAY_WRAPPER)
+FROM silver.Candidats c
+JOIN bronze.Flights b ON b.ligne_source = c.ligne_source
+JOIN conflits v ON v.[FL_DATE] = c.[FL_DATE]
+ AND v.[DOT_CODE] = c.[DOT_CODE]
+ AND v.[AIRLINE_CODE] = c.[AIRLINE_CODE]
+ AND v.[FL_NUMBER] = c.[FL_NUMBER]
+ AND v.[ORIGIN] = c.[ORIGIN]
+ AND v.[DEST] = c.[DEST]
+ AND v.[CRS_DEP_TIME] = c.[CRS_DEP_TIME]
+WHERE c.erreur IS NULL;
+</description>
+      <type>SQL</type>
+      <attributes />
+      <sql>-- Une cle de vol ne doit pas decrire plusieurs versions differentes.
+WITH versions AS (
+ SELECT DISTINCT [FL_DATE], [AIRLINE], [AIRLINE_DOT], [AIRLINE_CODE], [DOT_CODE], [FL_NUMBER], [ORIGIN], [ORIGIN_CITY], [DEST], [DEST_CITY], [CRS_DEP_TIME], [DEP_TIME], [DEP_DELAY], [TAXI_OUT], [WHEELS_OFF], [WHEELS_ON], [TAXI_IN], [CRS_ARR_TIME], [ARR_TIME], [ARR_DELAY], [CANCELLED], [CANCELLATION_CODE], [DIVERTED], [CRS_ELAPSED_TIME], [ELAPSED_TIME], [AIR_TIME], [DISTANCE], [DELAY_DUE_CARRIER], [DELAY_DUE_WEATHER], [DELAY_DUE_NAS], [DELAY_DUE_SECURITY], [DELAY_DUE_LATE_AIRCRAFT]
+ FROM silver.Candidats WHERE erreur IS NULL
+), conflits AS (
+ SELECT [FL_DATE], [DOT_CODE], [AIRLINE_CODE], [FL_NUMBER], [ORIGIN], [DEST], [CRS_DEP_TIME]
+ FROM versions
+ GROUP BY [FL_DATE], [DOT_CODE], [AIRLINE_CODE], [FL_NUMBER], [ORIGIN], [DEST], [CRS_DEP_TIME]
+ HAVING COUNT_BIG(*) &gt; 1
+)
+INSERT INTO silver.Rejets(ligne_source, motif, donnees_brutes)
+SELECT c.ligne_source, 'CONFLICTING_FLIGHT_KEY',
+       (SELECT b.* FOR JSON PATH, WITHOUT_ARRAY_WRAPPER)
+FROM silver.Candidats c
+JOIN bronze.Flights b ON b.ligne_source = c.ligne_source
+JOIN conflits v ON v.[FL_DATE] = c.[FL_DATE]
+ AND v.[DOT_CODE] = c.[DOT_CODE]
+ AND v.[AIRLINE_CODE] = c.[AIRLINE_CODE]
+ AND v.[FL_NUMBER] = c.[FL_NUMBER]
+ AND v.[ORIGIN] = c.[ORIGIN]
+ AND v.[DEST] = c.[DEST]
+ AND v.[CRS_DEP_TIME] = c.[CRS_DEP_TIME]
+WHERE c.erreur IS NULL;
+</sql>
+      <useVariableSubstitution>T</useVariableSubstitution>
+      <sqlfromfile>F</sqlfromfile>
+      <sqlfilename />
+      <sendOneStatement>T</sendOneStatement>
+      <connection>FlightsSQL</connection>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>290</xloc>
+      <yloc>350</yloc>
+      <attributes_kjc />
+    </entry>
+    <entry>
+      <name>5 - Garder les vols uniques</name>
+      <description>TRUNCATE TABLE silver.Flights;
+-- Meme contenu type : on conserve une seule occurrence et sa premiere position.
+INSERT INTO silver.Flights(ligne_source, [FL_DATE], [AIRLINE], [AIRLINE_DOT], [AIRLINE_CODE], [DOT_CODE], [FL_NUMBER], [ORIGIN], [ORIGIN_CITY], [DEST], [DEST_CITY], [CRS_DEP_TIME], [DEP_TIME], [DEP_DELAY], [TAXI_OUT], [WHEELS_OFF], [WHEELS_ON], [TAXI_IN], [CRS_ARR_TIME], [ARR_TIME], [ARR_DELAY], [CANCELLED], [CANCELLATION_CODE], [DIVERTED], [CRS_ELAPSED_TIME], [ELAPSED_TIME], [AIR_TIME], [DISTANCE], [DELAY_DUE_CARRIER], [DELAY_DUE_WEATHER], [DELAY_DUE_NAS], [DELAY_DUE_SECURITY], [DELAY_DUE_LATE_AIRCRAFT])
+SELECT MIN(c.ligne_source), c.[FL_DATE], c.[AIRLINE], c.[AIRLINE_DOT], c.[AIRLINE_CODE], c.[DOT_CODE], c.[FL_NUMBER], c.[ORIGIN], c.[ORIGIN_CITY], c.[DEST], c.[DEST_CITY], c.[CRS_DEP_TIME], c.[DEP_TIME], c.[DEP_DELAY], c.[TAXI_OUT], c.[WHEELS_OFF], c.[WHEELS_ON], c.[TAXI_IN], c.[CRS_ARR_TIME], c.[ARR_TIME], c.[ARR_DELAY], c.[CANCELLED], c.[CANCELLATION_CODE], c.[DIVERTED], c.[CRS_ELAPSED_TIME], c.[ELAPSED_TIME], c.[AIR_TIME], c.[DISTANCE], c.[DELAY_DUE_CARRIER], c.[DELAY_DUE_WEATHER], c.[DELAY_DUE_NAS], c.[DELAY_DUE_SECURITY], c.[DELAY_DUE_LATE_AIRCRAFT]
+FROM silver.Candidats c
+WHERE NOT EXISTS (
+ SELECT 1 FROM silver.Rejets r WHERE r.ligne_source = c.ligne_source
+)
+GROUP BY c.[FL_DATE], c.[AIRLINE], c.[AIRLINE_DOT], c.[AIRLINE_CODE], c.[DOT_CODE], c.[FL_NUMBER], c.[ORIGIN], c.[ORIGIN_CITY], c.[DEST], c.[DEST_CITY], c.[CRS_DEP_TIME], c.[DEP_TIME], c.[DEP_DELAY], c.[TAXI_OUT], c.[WHEELS_OFF], c.[WHEELS_ON], c.[TAXI_IN], c.[CRS_ARR_TIME], c.[ARR_TIME], c.[ARR_DELAY], c.[CANCELLED], c.[CANCELLATION_CODE], c.[DIVERTED], c.[CRS_ELAPSED_TIME], c.[ELAPSED_TIME], c.[AIR_TIME], c.[DISTANCE], c.[DELAY_DUE_CARRIER], c.[DELAY_DUE_WEATHER], c.[DELAY_DUE_NAS], c.[DELAY_DUE_SECURITY], c.[DELAY_DUE_LATE_AIRCRAFT];
+</description>
+      <type>SQL</type>
+      <attributes />
+      <sql>TRUNCATE TABLE silver.Flights;
+-- Meme contenu type : on conserve une seule occurrence et sa premiere position.
+INSERT INTO silver.Flights(ligne_source, [FL_DATE], [AIRLINE], [AIRLINE_DOT], [AIRLINE_CODE], [DOT_CODE], [FL_NUMBER], [ORIGIN], [ORIGIN_CITY], [DEST], [DEST_CITY], [CRS_DEP_TIME], [DEP_TIME], [DEP_DELAY], [TAXI_OUT], [WHEELS_OFF], [WHEELS_ON], [TAXI_IN], [CRS_ARR_TIME], [ARR_TIME], [ARR_DELAY], [CANCELLED], [CANCELLATION_CODE], [DIVERTED], [CRS_ELAPSED_TIME], [ELAPSED_TIME], [AIR_TIME], [DISTANCE], [DELAY_DUE_CARRIER], [DELAY_DUE_WEATHER], [DELAY_DUE_NAS], [DELAY_DUE_SECURITY], [DELAY_DUE_LATE_AIRCRAFT])
+SELECT MIN(c.ligne_source), c.[FL_DATE], c.[AIRLINE], c.[AIRLINE_DOT], c.[AIRLINE_CODE], c.[DOT_CODE], c.[FL_NUMBER], c.[ORIGIN], c.[ORIGIN_CITY], c.[DEST], c.[DEST_CITY], c.[CRS_DEP_TIME], c.[DEP_TIME], c.[DEP_DELAY], c.[TAXI_OUT], c.[WHEELS_OFF], c.[WHEELS_ON], c.[TAXI_IN], c.[CRS_ARR_TIME], c.[ARR_TIME], c.[ARR_DELAY], c.[CANCELLED], c.[CANCELLATION_CODE], c.[DIVERTED], c.[CRS_ELAPSED_TIME], c.[ELAPSED_TIME], c.[AIR_TIME], c.[DISTANCE], c.[DELAY_DUE_CARRIER], c.[DELAY_DUE_WEATHER], c.[DELAY_DUE_NAS], c.[DELAY_DUE_SECURITY], c.[DELAY_DUE_LATE_AIRCRAFT]
+FROM silver.Candidats c
+WHERE NOT EXISTS (
+ SELECT 1 FROM silver.Rejets r WHERE r.ligne_source = c.ligne_source
+)
+GROUP BY c.[FL_DATE], c.[AIRLINE], c.[AIRLINE_DOT], c.[AIRLINE_CODE], c.[DOT_CODE], c.[FL_NUMBER], c.[ORIGIN], c.[ORIGIN_CITY], c.[DEST], c.[DEST_CITY], c.[CRS_DEP_TIME], c.[DEP_TIME], c.[DEP_DELAY], c.[TAXI_OUT], c.[WHEELS_OFF], c.[WHEELS_ON], c.[TAXI_IN], c.[CRS_ARR_TIME], c.[ARR_TIME], c.[ARR_DELAY], c.[CANCELLED], c.[CANCELLATION_CODE], c.[DIVERTED], c.[CRS_ELAPSED_TIME], c.[ELAPSED_TIME], c.[AIR_TIME], c.[DISTANCE], c.[DELAY_DUE_CARRIER], c.[DELAY_DUE_WEATHER], c.[DELAY_DUE_NAS], c.[DELAY_DUE_SECURITY], c.[DELAY_DUE_LATE_AIRCRAFT];
+</sql>
+      <useVariableSubstitution>T</useVariableSubstitution>
+      <sqlfromfile>F</sqlfromfile>
+      <sqlfilename />
+      <sendOneStatement>T</sendOneStatement>
+      <connection>FlightsSQL</connection>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>590</xloc>
+      <yloc>350</yloc>
+      <attributes_kjc />
+    </entry>
+  </entries>
+  <notepads>
+    <notepad>
+      <note>Les requetes sont decoupees : typage, controles, rejets, puis dedoublonnage. Double-cliquer un bloc pour lire son SQL.</note>
+      <xloc>40</xloc>
+      <yloc>30</yloc>
+      <width>1100</width>
+      <heigth>50</heigth>
+      <fontname>Sans</fontname>
+      <fontsize>11</fontsize>
+      <fontbold>Y</fontbold>
+      <fontitalic>N</fontitalic>
+      <fontcolorred>0</fontcolorred>
+      <fontcolorgreen>70</fontcolorgreen>
+      <fontcolorblue>100</fontcolorblue>
+      <backgroundcolorred>240</backgroundcolorred>
+      <backgroundcolorgreen>248</backgroundcolorgreen>
+      <backgroundcolorblue>255</backgroundcolorblue>
+      <bordercolorred>170</bordercolorred>
+      <bordercolorgreen>190</bordercolorgreen>
+      <bordercolorblue>210</bordercolorblue>
+      <drawshadow>N</drawshadow>
+    </notepad>
+  </notepads>
+  <hops>
+    <hop>
+      <from>START</from>
+      <to>1 - Typer les colonnes</to>
+      <from_nr>0</from_nr>
+      <to_nr>0</to_nr>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>Y</unconditional>
+    </hop>
+    <hop>
+      <from>1 - Typer les colonnes</from>
+      <to>2 - Contrôler les valeurs</to>
+      <from_nr>0</from_nr>
+      <to_nr>0</to_nr>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+    </hop>
+    <hop>
+      <from>2 - Contrôler les valeurs</from>
+      <to>3 - Rejeter les erreurs</to>
+      <from_nr>0</from_nr>
+      <to_nr>0</to_nr>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+    </hop>
+    <hop>
+      <from>3 - Rejeter les erreurs</from>
+      <to>4 - Rejeter les contradictions</to>
+      <from_nr>0</from_nr>
+      <to_nr>0</to_nr>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+    </hop>
+    <hop>
+      <from>4 - Rejeter les contradictions</from>
+      <to>5 - Garder les vols uniques</to>
+      <from_nr>0</from_nr>
+      <to_nr>0</to_nr>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+    </hop>
+  </hops>
+  <parameters>
+    <parameter>
+      <name>CSV_PATH</name>
+      <default_value>${Internal.Job.Filename.Directory}/../evidence/sample_10000.csv</default_value>
+    </parameter>
+  </parameters>
+</job>

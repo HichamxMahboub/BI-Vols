@@ -1,0 +1,213 @@
+{
+  "lignes_csv": 3000000,
+  "candidats": 3000000,
+  "rejets": 0,
+  "vols_uniques_silver": 3000000,
+  "faits_gold": 3000000,
+  "annulations": 79140,
+  "taux_annulation": 2.638,
+  "null_dep": 77644,
+  "null_arr": 86198,
+  "negative_dep": 1787569,
+  "negative_arr": 1881970,
+  "cles_etrangeres_actives": 7,
+  "orphelins": 0,
+  "doublons_dans_fichier": 0,
+  "dimensions": [
+    {
+      "dimension": "Date",
+      "bronze": 1704,
+      "silver": 1704,
+      "gold": 1704
+    },
+    {
+      "dimension": "Compagnie",
+      "bronze": 18,
+      "silver": 18,
+      "gold": 18
+    },
+    {
+      "dimension": "Aeroport",
+      "bronze": 380,
+      "silver": 380,
+      "gold": 380
+    },
+    {
+      "dimension": "Heure",
+      "bronze": 1439,
+      "silver": 1439,
+      "gold": 1439
+    },
+    {
+      "dimension": "Annulation",
+      "bronze": 5,
+      "silver": 5,
+      "gold": 5
+    }
+  ],
+  "motifs_rejets": [],
+  "taux_compagnies": [
+    {
+      "dot_code": 19393,
+      "airline_code": "WN",
+      "airline_name": "Southwest Airlines Co.",
+      "total_flights": 576470,
+      "cancelled_flights": 19465,
+      "cancellation_rate_pct": 3.3766
+    },
+    {
+      "dot_code": 19687,
+      "airline_code": "QX",
+      "airline_name": "Horizon Air",
+      "total_flights": 20634,
+      "cancelled_flights": 374,
+      "cancellation_rate_pct": 1.8125
+    },
+    {
+      "dot_code": 19690,
+      "airline_code": "HA",
+      "airline_name": "Hawaiian Airlines Inc.",
+      "total_flights": 32114,
+      "cancelled_flights": 388,
+      "cancellation_rate_pct": 1.2082
+    },
+    {
+      "dot_code": 19790,
+      "airline_code": "DL",
+      "airline_name": "Delta Air Lines Inc.",
+      "total_flights": 395239,
+      "cancelled_flights": 5982,
+      "cancellation_rate_pct": 1.5135
+    },
+    {
+      "dot_code": 19805,
+      "airline_code": "AA",
+      "airline_name": "American Airlines Inc.",
+      "total_flights": 383106,
+      "cancelled_flights": 10907,
+      "cancellation_rate_pct": 2.847
+    },
+    {
+      "dot_code": 19930,
+      "airline_code": "AS",
+      "airline_name": "Alaska Airlines Inc.",
+      "total_flights": 100467,
+      "cancelled_flights": 1934,
+      "cancellation_rate_pct": 1.925
+    },
+    {
+      "dot_code": 19977,
+      "airline_code": "UA",
+      "airline_name": "United Air Lines Inc.",
+      "total_flights": 254504,
+      "cancelled_flights": 5536,
+      "cancellation_rate_pct": 2.1752
+    },
+    {
+      "dot_code": 20304,
+      "airline_code": "OO",
+      "airline_name": "SkyWest Airlines Inc.",
+      "total_flights": 343737,
+      "cancelled_flights": 7745,
+      "cancellation_rate_pct": 2.2532
+    },
+    {
+      "dot_code": 20363,
+      "airline_code": "9E",
+      "airline_name": "Endeavor Air Inc.",
+      "total_flights": 112463,
+      "cancelled_flights": 2394,
+      "cancellation_rate_pct": 2.1287
+    },
+    {
+      "dot_code": 20366,
+      "airline_code": "EV",
+      "airline_name": "ExpressJet Airlines LLC d/b/a aha!",
+      "total_flights": 19082,
+      "cancelled_flights": 1062,
+      "cancellation_rate_pct": 5.5655
+    },
+    {
+      "dot_code": 20368,
+      "airline_code": "G4",
+      "airline_name": "Allegiant Air",
+      "total_flights": 52738,
+      "cancelled_flights": 2383,
+      "cancellation_rate_pct": 4.5186
+    },
+    {
+      "dot_code": 20378,
+      "airline_code": "YV",
+      "airline_name": "Mesa Airlines Inc.",
+      "total_flights": 65012,
+      "cancelled_flights": 2373,
+      "cancellation_rate_pct": 3.6501
+    },
+    {
+      "dot_code": 20397,
+      "airline_code": "OH",
+      "airline_name": "PSA Airlines Inc.",
+      "total_flights": 107050,
+      "cancelled_flights": 3301,
+      "cancellation_rate_pct": 3.0836
+    },
+    {
+      "dot_code": 20398,
+      "airline_code": "MQ",
+      "airline_name": "Envoy Air",
+      "total_flights": 121256,
+      "cancelled_flights": 3633,
+      "cancellation_rate_pct": 2.9961
+    },
+    {
+      "dot_code": 20409,
+      "airline_code": "B6",
+      "airline_name": "JetBlue Airways",
+      "total_flights": 112844,
+      "cancelled_flights": 3039,
+      "cancellation_rate_pct": 2.6931
+    },
+    {
+      "dot_code": 20416,
+      "airline_code": "NK",
+      "airline_name": "Spirit Air Lines",
+      "total_flights": 95711,
+      "cancelled_flights": 2312,
+      "cancellation_rate_pct": 2.4156
+    },
+    {
+      "dot_code": 20436,
+      "airline_code": "F9",
+      "airline_name": "Frontier Airlines Inc.",
+      "total_flights": 64466,
+      "cancelled_flights": 1666,
+      "cancellation_rate_pct": 2.5843
+    },
+    {
+      "dot_code": 20452,
+      "airline_code": "YX",
+      "airline_name": "Republic Airline",
+      "total_flights": 143107,
+      "cancelled_flights": 4646,
+      "cancellation_rate_pct": 3.2465
+    }
+  ],
+  "vol_exemple": [
+    {
+      "ligne_source": 1,
+      "date_brute": "2019-01-09",
+      "retard_brut": "-4.0",
+      "date_silver": "2019-01-09",
+      "retard_silver": -4.0,
+      "arrivee_silver": -14.0,
+      "flight_id": 53,
+      "retard_gold": -4.0,
+      "arrivee_gold": -14.0,
+      "airline_code": "UA",
+      "origine": "FLL",
+      "destination": "EWR"
+    }
+  ],
+  "database": "FlightsDW",
+  "validation": "OK"
+}

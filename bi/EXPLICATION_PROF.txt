@@ -1,0 +1,74 @@
+COMMENT PRESENTER LE NOUVEAU FLUX
+
+1. OUVRIR LE JOB PRINCIPAL
+File > Open > bi/etl/Flights.kjb.
+Montrer l'ordre : CSV, nettoyage des vols, cinq dimensions, puis faits.
+Dire : « Pentaho organise les traitements. Chaque bloc contient une petite
+requete SQL que l'on peut ouvrir et expliquer. »
+
+2. COMMENCER PAR LA DIMENSION COMPAGNIE
+Ouvrir bi/etl/04_dimension_compagnie.kjb.
+Il y a seulement trois blocs SQL, a ouvrir par double-clic.
+
+Bloc 1 - Extraire dans Bronze
+Le CSV commun est deja dans bronze.Flights. On en extrait les codes et noms
+sans conversion avec SELECT DISTINCT, pour eviter de garder une compagnie
+une fois pour chacun de ses vols. Resultat : bronze.Dim_Airline.
+
+Bloc 2 - Nettoyer dans Silver
+On convertit le code DOT en entier et on retire les espaces inutiles.
+On regroupe par DOT et code compagnie pour garder une ligne par compagnie.
+Resultat : silver.Dim_Airline.
+
+Bloc 3 - Inserer dans Gold
+On ajoute les compagnies qui n'existent pas encore dans gold.Dim_Airline.
+NOT EXISTS verifie leur absence. SQL Server attribue automatiquement leur
+cle airline_key. Si elles existent deja, on conserve leurs cles.
+
+Les dimensions Date, Aeroport, Heure et Annulation suivent le meme principe.
+Les schemas SQL sont COMMUNS : bronze, silver, gold.
+Chaque dimension a une table dans chacun de ces schemas.
+
+3. EXPLIQUER LA TABLE DE FAITS
+Ouvrir bi/etl/08_faits.kjb.
+Une ligne represente une occurrence de vol planifie.
+Premier bloc : verifier que toutes les dimensions existent.
+Deuxieme bloc : les jointures retrouvent leurs cles, puis INSERT ajoute les
+vols absents avec les retards, distances, durees et indicateurs.
+Troisieme bloc : verifier la presence des vols, leurs mesures et les FK.
+On remplit donc les dimensions AVANT les faits.
+Une seule dimension Aeroport est jointe deux fois : depart et arrivee.
+Une seule dimension Heure est jointe pour les deux heures prevues.
+Cela donne cinq dimensions physiques et sept cles etrangeres.
+
+4. MONTRER LE NETTOYAGE
+Ouvrir bi/etl/02_nettoyer_vols.kjb.
+Chaque bloc montre une operation : typer, controler, rejeter les erreurs,
+rejeter les contradictions, puis dedoublonner.
+Les vols annules restent presents. Un retard manquant reste NULL.
+Un retard negatif represente une avance et reste negatif.
+La cle d'un vol est date + DOT + code compagnie + numero + origine +
+destination + heure de depart prevue.
+Les erreurs restent consultables dans silver.Rejets avec le motif,
+la position du vol dans le CSV et ses valeurs brutes.
+
+5. PROUVER LE RESULTAT
+Ouvrir dans DBeaver :
+  bi/sql/90_controles.sql : volumes et integrite
+  bi/sql/91_taux_compagnie.sql : annulation par compagnie
+  bi/sql/92_montrer_un_vol.sql : suivre le premier vol reel dans les couches
+Les executions reellement terminees sont dans evidence/validation_simple/.
+Ne pas utiliser les anciennes mesures pour annoncer le succes du nouveau flux.
+
+CE QUI A ETE SIMPLIFIE
+Pas d'identifiant de lot, pas de hash, pas de table Batch/Run.
+Bronze et Silver montrent le fichier courant ; les donnees brutes de fichiers
+anterieurs ne sont pas historisees. Gold conserve les elements deja presents.
+La relance refait la lecture et les controles, et n'insere pas les faits connus.
+Le traitement ne corrige pas automatiquement les mesures d'un vol deja charge.
+Une difference avec le fait existant est signalee par le controle final.
+
+POUR MONTRER UN VIDAGE ET UN REMPLISSAGE COMPLET DES FAITS
+Le job 09_vider_remplir_faits.kjb regroupe quatre blocs SQL dans un seul graphe :
+verifier la source et les dimensions, vider les faits, remplir les faits, controler.
+Il est independant du job principal. Un Run recharge le contenu actuel de Silver.

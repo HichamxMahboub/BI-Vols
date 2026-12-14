@@ -1,0 +1,17 @@
+« Apres l'alimentation de l'entrepot avec Pentaho, nous avons construit un
+tableau de bord a partir du schema en etoile Gold. Les faits sont relies aux
+dimensions Date, Compagnie et Aeroport pour regrouper les vols par mois,
+compagnie et aeroport de depart.
+
+Les filtres permettent d'explorer les memes donnees selon plusieurs axes.
+Le taux d'annulation est calcule sur tous les vols selectionnes. Pour les
+retards moyens, nous excluons les valeurs absentes et les vols annules, et
+nous conservons les avances negatives.
+
+Nous avons rapproche les agregats du tableau de bord avec des requetes SQL
+independantes sur l'entrepot. La vue globale retrouve trois millions de vols,
+79140 annulations et un taux de 2,638 %. Nous avons aussi teste le croisement
+des filtres, une selection sans donnees et l'export CSV.
+
+La periode finit au 31 aout 2023 : cette annee est partielle. Le CSV est un
+echantillon ; nous ne presentons pas ses volumes comme tout le trafic americain. »

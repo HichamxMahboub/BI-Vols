@@ -1,0 +1,413 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<job>
+  <name>09 - Vider et remplir les faits</name>
+  <connection>
+    <name>FlightsSQL</name>
+    <server>${SQL_HOST}</server>
+    <type>MSSQLNATIVE</type>
+    <access>Native</access>
+    <database>${SQL_DB}</database>
+    <port>${SQL_PORT}</port>
+    <username>${SQL_USER}</username>
+    <password>${FLIGHTS_SQL_PASSWORD}</password>
+    <attributes>
+      <attribute>
+        <code>EXTRA_OPTION_MSSQLNATIVE.encrypt</code>
+        <attribute>true</attribute>
+      </attribute>
+      <attribute>
+        <code>EXTRA_OPTION_MSSQLNATIVE.trustServerCertificate</code>
+        <attribute>true</attribute>
+      </attribute>
+      <attribute>
+        <code>EXTRA_OPTION_MSSQLNATIVE.loginTimeout</code>
+        <attribute>10</attribute>
+      </attribute>
+      <attribute>
+        <code>EXTRA_OPTION_MSSQLNATIVE.useBulkCopyForBatchInsert</code>
+        <attribute>true</attribute>
+      </attribute>
+    </attributes>
+  </connection>
+  <entries>
+    <entry>
+      <name>START</name>
+      <description />
+      <type>SPECIAL</type>
+      <start>Y</start>
+      <dummy>N</dummy>
+      <repeat>N</repeat>
+      <schedulerType>0</schedulerType>
+      <interval>60</interval>
+      <hour>12</hour>
+      <minutes>0</minutes>
+      <weekDay>1</weekDay>
+      <DayOfMonth>1</DayOfMonth>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>70</xloc>
+      <yloc>170</yloc>
+    </entry>
+    <entry>
+      <name>1 - Vérifier Silver et dimensions</name>
+      <description>-- Ne rien effacer si la source est vide ou si une dimension manque.
+IF NOT EXISTS (SELECT 1 FROM silver.Flights)
+ THROW 52010, 'Silver est vide : charger les vols avant les faits', 1;
+
+-- Toutes les lignes Silver doivent retrouver leurs sept references.
+IF (SELECT COUNT_BIG(*) FROM silver.Flights) &lt;&gt; (SELECT COUNT_BIG(*)
+FROM silver.Flights u
+JOIN gold.Dim_Date d ON d.full_date = u.FL_DATE
+JOIN gold.Dim_Airline a ON a.dot_code = u.DOT_CODE AND a.airline_code = u.AIRLINE_CODE
+JOIN gold.Dim_Airport o ON o.airport_code = u.ORIGIN
+JOIN gold.Dim_Airport z ON z.airport_code = u.DEST
+JOIN gold.Dim_Time hd ON hd.time_key = u.CRS_DEP_TIME
+JOIN gold.Dim_Time ha ON ha.time_key = u.CRS_ARR_TIME
+JOIN gold.Dim_Cancellation c ON c.cancellation_key = COALESCE(u.CANCELLATION_CODE,''))
+ THROW 52001, 'Dimension manquante : charger les dimensions avant les faits', 1;
+</description>
+      <type>SQL</type>
+      <attributes />
+      <sql>-- Ne rien effacer si la source est vide ou si une dimension manque.
+IF NOT EXISTS (SELECT 1 FROM silver.Flights)
+ THROW 52010, 'Silver est vide : charger les vols avant les faits', 1;
+
+-- Toutes les lignes Silver doivent retrouver leurs sept references.
+IF (SELECT COUNT_BIG(*) FROM silver.Flights) &lt;&gt; (SELECT COUNT_BIG(*)
+FROM silver.Flights u
+JOIN gold.Dim_Date d ON d.full_date = u.FL_DATE
+JOIN gold.Dim_Airline a ON a.dot_code = u.DOT_CODE AND a.airline_code = u.AIRLINE_CODE
+JOIN gold.Dim_Airport o ON o.airport_code = u.ORIGIN
+JOIN gold.Dim_Airport z ON z.airport_code = u.DEST
+JOIN gold.Dim_Time hd ON hd.time_key = u.CRS_DEP_TIME
+JOIN gold.Dim_Time ha ON ha.time_key = u.CRS_ARR_TIME
+JOIN gold.Dim_Cancellation c ON c.cancellation_key = COALESCE(u.CANCELLATION_CODE,''))
+ THROW 52001, 'Dimension manquante : charger les dimensions avant les faits', 1;
+</sql>
+      <useVariableSubstitution>T</useVariableSubstitution>
+      <sqlfromfile>F</sqlfromfile>
+      <sqlfilename />
+      <sendOneStatement>T</sendOneStatement>
+      <connection>FlightsSQL</connection>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>290</xloc>
+      <yloc>170</yloc>
+      <attributes_kjc />
+    </entry>
+    <entry>
+      <name>2 - Vider les faits</name>
+      <description>-- Vider uniquement les faits ; conserver toutes les dimensions.
+TRUNCATE TABLE gold.Fact_Flights;</description>
+      <type>SQL</type>
+      <attributes />
+      <sql>-- Vider uniquement les faits ; conserver toutes les dimensions.
+TRUNCATE TABLE gold.Fact_Flights;</sql>
+      <useVariableSubstitution>T</useVariableSubstitution>
+      <sqlfromfile>F</sqlfromfile>
+      <sqlfilename />
+      <sendOneStatement>T</sendOneStatement>
+      <connection>FlightsSQL</connection>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>560</xloc>
+      <yloc>170</yloc>
+      <attributes_kjc />
+    </entry>
+    <entry>
+      <name>3 - Remplir les faits</name>
+      <description>-- Les noms d'aeroports/compagnies sont remplaces par leurs cles.
+INSERT INTO gold.Fact_Flights(
+ [date_key],
+ [airline_key],
+ [origin_airport_key],
+ [dest_airport_key],
+ [CRS_DEP_TIME],
+ [CRS_ARR_TIME],
+ [CANCELLATION_CODE],
+ [FL_NUMBER],
+ [DEP_TIME],
+ [DEP_DELAY],
+ [TAXI_OUT],
+ [WHEELS_OFF],
+ [WHEELS_ON],
+ [TAXI_IN],
+ [ARR_TIME],
+ [ARR_DELAY],
+ [CANCELLED],
+ [DIVERTED],
+ [CRS_ELAPSED_TIME],
+ [ELAPSED_TIME],
+ [AIR_TIME],
+ [DISTANCE],
+ [DELAY_DUE_CARRIER],
+ [DELAY_DUE_WEATHER],
+ [DELAY_DUE_NAS],
+ [DELAY_DUE_SECURITY],
+ [DELAY_DUE_LATE_AIRCRAFT])
+SELECT
+ d.date_key,
+ a.airline_key,
+ o.airport_key,
+ z.airport_key,
+ u.CRS_DEP_TIME,
+ u.CRS_ARR_TIME,
+ COALESCE(u.CANCELLATION_CODE,''),
+ u.FL_NUMBER,
+ u.[DEP_TIME],
+ u.[DEP_DELAY],
+ u.[TAXI_OUT],
+ u.[WHEELS_OFF],
+ u.[WHEELS_ON],
+ u.[TAXI_IN],
+ u.[ARR_TIME],
+ u.[ARR_DELAY],
+ u.[CANCELLED],
+ u.[DIVERTED],
+ u.[CRS_ELAPSED_TIME],
+ u.[ELAPSED_TIME],
+ u.[AIR_TIME],
+ u.[DISTANCE],
+ u.[DELAY_DUE_CARRIER],
+ u.[DELAY_DUE_WEATHER],
+ u.[DELAY_DUE_NAS],
+ u.[DELAY_DUE_SECURITY],
+ u.[DELAY_DUE_LATE_AIRCRAFT]
+FROM silver.Flights u
+JOIN gold.Dim_Date d ON d.full_date = u.FL_DATE
+JOIN gold.Dim_Airline a ON a.dot_code = u.DOT_CODE AND a.airline_code = u.AIRLINE_CODE
+JOIN gold.Dim_Airport o ON o.airport_code = u.ORIGIN
+JOIN gold.Dim_Airport z ON z.airport_code = u.DEST
+JOIN gold.Dim_Time hd ON hd.time_key = u.CRS_DEP_TIME
+JOIN gold.Dim_Time ha ON ha.time_key = u.CRS_ARR_TIME
+JOIN gold.Dim_Cancellation c ON c.cancellation_key = COALESCE(u.CANCELLATION_CODE,'')
+WHERE NOT EXISTS (
+ SELECT 1 FROM gold.Fact_Flights f WHERE f.date_key = d.date_key AND f.airline_key = a.airline_key
+   AND f.FL_NUMBER = u.FL_NUMBER
+   AND f.origin_airport_key = o.airport_key AND f.dest_airport_key = z.airport_key
+   AND f.CRS_DEP_TIME = u.CRS_DEP_TIME
+);
+</description>
+      <type>SQL</type>
+      <attributes />
+      <sql>-- Les noms d'aeroports/compagnies sont remplaces par leurs cles.
+INSERT INTO gold.Fact_Flights(
+ [date_key],
+ [airline_key],
+ [origin_airport_key],
+ [dest_airport_key],
+ [CRS_DEP_TIME],
+ [CRS_ARR_TIME],
+ [CANCELLATION_CODE],
+ [FL_NUMBER],
+ [DEP_TIME],
+ [DEP_DELAY],
+ [TAXI_OUT],
+ [WHEELS_OFF],
+ [WHEELS_ON],
+ [TAXI_IN],
+ [ARR_TIME],
+ [ARR_DELAY],
+ [CANCELLED],
+ [DIVERTED],
+ [CRS_ELAPSED_TIME],
+ [ELAPSED_TIME],
+ [AIR_TIME],
+ [DISTANCE],
+ [DELAY_DUE_CARRIER],
+ [DELAY_DUE_WEATHER],
+ [DELAY_DUE_NAS],
+ [DELAY_DUE_SECURITY],
+ [DELAY_DUE_LATE_AIRCRAFT])
+SELECT
+ d.date_key,
+ a.airline_key,
+ o.airport_key,
+ z.airport_key,
+ u.CRS_DEP_TIME,
+ u.CRS_ARR_TIME,
+ COALESCE(u.CANCELLATION_CODE,''),
+ u.FL_NUMBER,
+ u.[DEP_TIME],
+ u.[DEP_DELAY],
+ u.[TAXI_OUT],
+ u.[WHEELS_OFF],
+ u.[WHEELS_ON],
+ u.[TAXI_IN],
+ u.[ARR_TIME],
+ u.[ARR_DELAY],
+ u.[CANCELLED],
+ u.[DIVERTED],
+ u.[CRS_ELAPSED_TIME],
+ u.[ELAPSED_TIME],
+ u.[AIR_TIME],
+ u.[DISTANCE],
+ u.[DELAY_DUE_CARRIER],
+ u.[DELAY_DUE_WEATHER],
+ u.[DELAY_DUE_NAS],
+ u.[DELAY_DUE_SECURITY],
+ u.[DELAY_DUE_LATE_AIRCRAFT]
+FROM silver.Flights u
+JOIN gold.Dim_Date d ON d.full_date = u.FL_DATE
+JOIN gold.Dim_Airline a ON a.dot_code = u.DOT_CODE AND a.airline_code = u.AIRLINE_CODE
+JOIN gold.Dim_Airport o ON o.airport_code = u.ORIGIN
+JOIN gold.Dim_Airport z ON z.airport_code = u.DEST
+JOIN gold.Dim_Time hd ON hd.time_key = u.CRS_DEP_TIME
+JOIN gold.Dim_Time ha ON ha.time_key = u.CRS_ARR_TIME
+JOIN gold.Dim_Cancellation c ON c.cancellation_key = COALESCE(u.CANCELLATION_CODE,'')
+WHERE NOT EXISTS (
+ SELECT 1 FROM gold.Fact_Flights f WHERE f.date_key = d.date_key AND f.airline_key = a.airline_key
+   AND f.FL_NUMBER = u.FL_NUMBER
+   AND f.origin_airport_key = o.airport_key AND f.dest_airport_key = z.airport_key
+   AND f.CRS_DEP_TIME = u.CRS_DEP_TIME
+);
+</sql>
+      <useVariableSubstitution>T</useVariableSubstitution>
+      <sqlfromfile>F</sqlfromfile>
+      <sqlfilename />
+      <sendOneStatement>T</sendOneStatement>
+      <connection>FlightsSQL</connection>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>830</xloc>
+      <yloc>170</yloc>
+      <attributes_kjc />
+    </entry>
+    <entry>
+      <name>4 - Contrôler le résultat</name>
+      <description>IF EXISTS (
+ SELECT 1
+FROM silver.Flights u
+JOIN gold.Dim_Date d ON d.full_date = u.FL_DATE
+JOIN gold.Dim_Airline a ON a.dot_code = u.DOT_CODE AND a.airline_code = u.AIRLINE_CODE
+JOIN gold.Dim_Airport o ON o.airport_code = u.ORIGIN
+JOIN gold.Dim_Airport z ON z.airport_code = u.DEST
+JOIN gold.Dim_Time hd ON hd.time_key = u.CRS_DEP_TIME
+JOIN gold.Dim_Time ha ON ha.time_key = u.CRS_ARR_TIME
+JOIN gold.Dim_Cancellation c ON c.cancellation_key = COALESCE(u.CANCELLATION_CODE,'')
+ WHERE NOT EXISTS (SELECT 1 FROM gold.Fact_Flights f WHERE f.date_key = d.date_key AND f.airline_key = a.airline_key
+   AND f.FL_NUMBER = u.FL_NUMBER
+   AND f.origin_airport_key = o.airport_key AND f.dest_airport_key = z.airport_key
+   AND f.CRS_DEP_TIME = u.CRS_DEP_TIME)
+) THROW 52002, 'Un vol Silver est absent de Gold', 1;
+
+DBCC CHECKCONSTRAINTS ('gold.Fact_Flights') WITH ALL_CONSTRAINTS;
+
+-- Signaler un meme vol dont les mesures auraient change.
+IF EXISTS (
+ SELECT u.FL_DATE, u.DOT_CODE, u.AIRLINE_CODE, u.FL_NUMBER, u.ORIGIN, u.DEST, u.CRS_DEP_TIME, u.CRS_ARR_TIME, COALESCE(u.CANCELLATION_CODE,''), u.[DEP_TIME], u.[DEP_DELAY], u.[TAXI_OUT], u.[WHEELS_OFF], u.[WHEELS_ON], u.[TAXI_IN], u.[ARR_TIME], u.[ARR_DELAY], u.[CANCELLED], u.[DIVERTED], u.[CRS_ELAPSED_TIME], u.[ELAPSED_TIME], u.[AIR_TIME], u.[DISTANCE], u.[DELAY_DUE_CARRIER], u.[DELAY_DUE_WEATHER], u.[DELAY_DUE_NAS], u.[DELAY_DUE_SECURITY], u.[DELAY_DUE_LATE_AIRCRAFT]
+ FROM silver.Flights u
+ EXCEPT
+ SELECT d.full_date, a.dot_code, a.airline_code, f.FL_NUMBER, o.airport_code, z.airport_code, f.CRS_DEP_TIME, f.CRS_ARR_TIME, f.CANCELLATION_CODE, f.[DEP_TIME], f.[DEP_DELAY], f.[TAXI_OUT], f.[WHEELS_OFF], f.[WHEELS_ON], f.[TAXI_IN], f.[ARR_TIME], f.[ARR_DELAY], f.[CANCELLED], f.[DIVERTED], f.[CRS_ELAPSED_TIME], f.[ELAPSED_TIME], f.[AIR_TIME], f.[DISTANCE], f.[DELAY_DUE_CARRIER], f.[DELAY_DUE_WEATHER], f.[DELAY_DUE_NAS], f.[DELAY_DUE_SECURITY], f.[DELAY_DUE_LATE_AIRCRAFT]
+ FROM gold.Fact_Flights f
+JOIN gold.Dim_Date d ON d.date_key=f.date_key
+JOIN gold.Dim_Airline a ON a.airline_key=f.airline_key
+JOIN gold.Dim_Airport o ON o.airport_key=f.origin_airport_key
+JOIN gold.Dim_Airport z ON z.airport_key=f.dest_airport_key
+) THROW 52003, 'Contenu Silver different du fait existant', 1;
+</description>
+      <type>SQL</type>
+      <attributes />
+      <sql>IF EXISTS (
+ SELECT 1
+FROM silver.Flights u
+JOIN gold.Dim_Date d ON d.full_date = u.FL_DATE
+JOIN gold.Dim_Airline a ON a.dot_code = u.DOT_CODE AND a.airline_code = u.AIRLINE_CODE
+JOIN gold.Dim_Airport o ON o.airport_code = u.ORIGIN
+JOIN gold.Dim_Airport z ON z.airport_code = u.DEST
+JOIN gold.Dim_Time hd ON hd.time_key = u.CRS_DEP_TIME
+JOIN gold.Dim_Time ha ON ha.time_key = u.CRS_ARR_TIME
+JOIN gold.Dim_Cancellation c ON c.cancellation_key = COALESCE(u.CANCELLATION_CODE,'')
+ WHERE NOT EXISTS (SELECT 1 FROM gold.Fact_Flights f WHERE f.date_key = d.date_key AND f.airline_key = a.airline_key
+   AND f.FL_NUMBER = u.FL_NUMBER
+   AND f.origin_airport_key = o.airport_key AND f.dest_airport_key = z.airport_key
+   AND f.CRS_DEP_TIME = u.CRS_DEP_TIME)
+) THROW 52002, 'Un vol Silver est absent de Gold', 1;
+
+DBCC CHECKCONSTRAINTS ('gold.Fact_Flights') WITH ALL_CONSTRAINTS;
+
+-- Signaler un meme vol dont les mesures auraient change.
+IF EXISTS (
+ SELECT u.FL_DATE, u.DOT_CODE, u.AIRLINE_CODE, u.FL_NUMBER, u.ORIGIN, u.DEST, u.CRS_DEP_TIME, u.CRS_ARR_TIME, COALESCE(u.CANCELLATION_CODE,''), u.[DEP_TIME], u.[DEP_DELAY], u.[TAXI_OUT], u.[WHEELS_OFF], u.[WHEELS_ON], u.[TAXI_IN], u.[ARR_TIME], u.[ARR_DELAY], u.[CANCELLED], u.[DIVERTED], u.[CRS_ELAPSED_TIME], u.[ELAPSED_TIME], u.[AIR_TIME], u.[DISTANCE], u.[DELAY_DUE_CARRIER], u.[DELAY_DUE_WEATHER], u.[DELAY_DUE_NAS], u.[DELAY_DUE_SECURITY], u.[DELAY_DUE_LATE_AIRCRAFT]
+ FROM silver.Flights u
+ EXCEPT
+ SELECT d.full_date, a.dot_code, a.airline_code, f.FL_NUMBER, o.airport_code, z.airport_code, f.CRS_DEP_TIME, f.CRS_ARR_TIME, f.CANCELLATION_CODE, f.[DEP_TIME], f.[DEP_DELAY], f.[TAXI_OUT], f.[WHEELS_OFF], f.[WHEELS_ON], f.[TAXI_IN], f.[ARR_TIME], f.[ARR_DELAY], f.[CANCELLED], f.[DIVERTED], f.[CRS_ELAPSED_TIME], f.[ELAPSED_TIME], f.[AIR_TIME], f.[DISTANCE], f.[DELAY_DUE_CARRIER], f.[DELAY_DUE_WEATHER], f.[DELAY_DUE_NAS], f.[DELAY_DUE_SECURITY], f.[DELAY_DUE_LATE_AIRCRAFT]
+ FROM gold.Fact_Flights f
+JOIN gold.Dim_Date d ON d.date_key=f.date_key
+JOIN gold.Dim_Airline a ON a.airline_key=f.airline_key
+JOIN gold.Dim_Airport o ON o.airport_key=f.origin_airport_key
+JOIN gold.Dim_Airport z ON z.airport_key=f.dest_airport_key
+) THROW 52003, 'Contenu Silver different du fait existant', 1;
+</sql>
+      <useVariableSubstitution>T</useVariableSubstitution>
+      <sqlfromfile>F</sqlfromfile>
+      <sqlfilename />
+      <sendOneStatement>T</sendOneStatement>
+      <connection>FlightsSQL</connection>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>1100</xloc>
+      <yloc>170</yloc>
+      <attributes_kjc />
+    </entry>
+  </entries>
+  <notepads>
+    <notepad>
+      <note>RUN : verifier la source -&gt; vider uniquement Gold.Fact_Flights -&gt; recharger depuis Silver -&gt; controler. Les dimensions restent en place.</note>
+      <xloc>40</xloc>
+      <yloc>30</yloc>
+      <width>1100</width>
+      <heigth>50</heigth>
+      <fontname>Sans</fontname>
+      <fontsize>11</fontsize>
+      <fontbold>Y</fontbold>
+      <fontitalic>N</fontitalic>
+      <fontcolorred>0</fontcolorred>
+      <fontcolorgreen>70</fontcolorgreen>
+      <fontcolorblue>100</fontcolorblue>
+      <backgroundcolorred>240</backgroundcolorred>
+      <backgroundcolorgreen>248</backgroundcolorgreen>
+      <backgroundcolorblue>255</backgroundcolorblue>
+      <bordercolorred>170</bordercolorred>
+      <bordercolorgreen>190</bordercolorgreen>
+      <bordercolorblue>210</bordercolorblue>
+      <drawshadow>N</drawshadow>
+    </notepad>
+  </notepads>
+  <hops>
+    <hop>
+      <from>START</from>
+      <to>1 - Vérifier Silver et dimensions</to>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>Y</unconditional>
+    </hop>
+    <hop>
+      <from>1 - Vérifier Silver et dimensions</from>
+      <to>2 - Vider les faits</to>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+    </hop>
+    <hop>
+      <from>2 - Vider les faits</from>
+      <to>3 - Remplir les faits</to>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+    </hop>
+    <hop>
+      <from>3 - Remplir les faits</from>
+      <to>4 - Contrôler le résultat</to>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+    </hop>
+  </hops>
+  <parameters />
+</job>
