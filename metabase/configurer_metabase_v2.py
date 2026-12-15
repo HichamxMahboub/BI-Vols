@@ -13,6 +13,7 @@ LOGIN='flights_metabase_reader'
 DBNAME='BI Vols - Gold (lecture seule)'
 COLLECTION='BI Vols - Analyse Gold'
 DASH='BI Vols - Performance aérienne (automatisation)'
+DASH_OPTIMISE='BI Vols - Performance aérienne'
 SESSION=None
 SENSITIVE=[]
 
@@ -38,14 +39,14 @@ def unique(rows,name):
     return found[0] if found else None
 
 def sql_reader():
-    c=json.loads((ROOT/'config/local.json').read_text())
+    c=json.loads((ROOT/'config/local.json').read_text(encoding='utf-8'))
     if c.get('SQL_DB','FlightsDW')!='FlightsDW' or c['container']!='flights-bi-sqlserver':
         raise RuntimeError('Configuration SQL inattendue; arrêt par sécurité.')
     SENSITIVE.append(c['SQL_PASSWORD'])
     env=dict(os.environ, SQLCMDPASSWORD=c['SQL_PASSWORD'])
     cmd=['docker','exec','-i','-e','SQLCMDPASSWORD',c['container'],'/opt/mssql-tools18/bin/sqlcmd','-S','localhost','-U',c['SQL_USER'],'-d','FlightsDW','-C','-b','-r','1','-h','-1','-W']
     def execute(sql):
-        p=subprocess.run(cmd,input='SET NOCOUNT ON;\n'+sql,text=True,capture_output=True,env=env)
+        p=subprocess.run(cmd,input='SET NOCOUNT ON;\n'+sql,encoding='utf-8',capture_output=True,env=env)
         if p.returncode:
             msg=p.stderr+'\n'+p.stdout
             for s in SENSITIVE:
@@ -54,7 +55,7 @@ def sql_reader():
         return p.stdout.strip()
     if SECRET.exists():
         SECRET.chmod(0o600)
-        password=json.loads(SECRET.read_text())['password']
+        password=json.loads(SECRET.read_text(encoding='utf-8'))['password']
         SENSITIVE.append(password)
     else:
         if execute(f"SELECT CASE WHEN SUSER_ID(N'{LOGIN}') IS NULL THEN 0 ELSE 1 END;")!='0':
@@ -63,7 +64,7 @@ def sql_reader():
         SENSITIVE.append(password)
         SECRET.parent.mkdir(parents=True,exist_ok=True); SECRET.parent.chmod(0o700)
         fd=os.open(SECRET,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
-        with os.fdopen(fd,'w') as f: json.dump({'password':password},f)
+        with os.fdopen(fd,'w',encoding='utf-8') as f: json.dump({'password':password},f)
     if not password.startswith('Aa1!') or not all(ch in '0123456789abcdef' for ch in password[4:]) or len(password)!=52:
         raise RuntimeError('Format de secret inattendu.')
     execute(f"""IF SUSER_ID(N'{LOGIN}') IS NULL CREATE LOGIN [{LOGIN}] WITH PASSWORD=N'{password}', CHECK_POLICY=ON, CHECK_EXPIRATION=OFF;
@@ -73,10 +74,10 @@ IF EXISTS (SELECT 1 FROM sys.server_principals WHERE name=N'{LOGIN}' AND default
     ALTER LOGIN [{LOGIN}] WITH DEFAULT_DATABASE=[FlightsDW];
 """)
     # Verify via independent login; never grant db_datareader or sysadmin.
-    p=subprocess.run(['docker','exec','-i','-e','SQLCMDPASSWORD',c['container'],'/opt/mssql-tools18/bin/sqlcmd','-S','localhost','-U',LOGIN,'-d','FlightsDW','-C','-b','-h','-1','-W'],input="SET NOCOUNT ON; SELECT CONCAT(HAS_PERMS_BY_NAME('gold','SCHEMA','SELECT'),':',HAS_PERMS_BY_NAME('gold','SCHEMA','INSERT'),':',HAS_PERMS_BY_NAME('gold','SCHEMA','UPDATE'),':',HAS_PERMS_BY_NAME('gold','SCHEMA','DELETE'),':',IS_SRVROLEMEMBER('sysadmin'));",text=True,capture_output=True,env=dict(os.environ,SQLCMDPASSWORD=password))
+    p=subprocess.run(['docker','exec','-i','-e','SQLCMDPASSWORD',c['container'],'/opt/mssql-tools18/bin/sqlcmd','-S','localhost','-U',LOGIN,'-d','FlightsDW','-C','-b','-h','-1','-W'],input="SET NOCOUNT ON; SELECT CONCAT(HAS_PERMS_BY_NAME('gold','SCHEMA','SELECT'),':',HAS_PERMS_BY_NAME('gold','SCHEMA','INSERT'),':',HAS_PERMS_BY_NAME('gold','SCHEMA','UPDATE'),':',HAS_PERMS_BY_NAME('gold','SCHEMA','DELETE'),':',IS_SRVROLEMEMBER('sysadmin'));",encoding='utf-8',capture_output=True,env=dict(os.environ,SQLCMDPASSWORD=password))
     if p.returncode or p.stdout.strip()!='1:0:0:0:0': raise RuntimeError('Le contrôle des droits de lecture seule a échoué.')
     # Explicitly verify the actual table with the reader in FlightsDW.
-    check=subprocess.run(['docker','exec','-i','-e','SQLCMDPASSWORD',c['container'],'/opt/mssql-tools18/bin/sqlcmd','-S','localhost','-U',LOGIN,'-d','FlightsDW','-C','-b','-h','-1','-W'],input="SET NOCOUNT ON; SELECT CONCAT(DB_NAME(),':',CASE WHEN OBJECT_ID(N'gold.Fact_Flights',N'U') IS NOT NULL THEN 1 ELSE 0 END);",text=True,capture_output=True,env=dict(os.environ,SQLCMDPASSWORD=password))
+    check=subprocess.run(['docker','exec','-i','-e','SQLCMDPASSWORD',c['container'],'/opt/mssql-tools18/bin/sqlcmd','-S','localhost','-U',LOGIN,'-d','FlightsDW','-C','-b','-h','-1','-W'],input="SET NOCOUNT ON; SELECT CONCAT(DB_NAME(),':',CASE WHEN OBJECT_ID(N'gold.Fact_Flights',N'U') IS NOT NULL THEN 1 ELSE 0 END);",encoding='utf-8',capture_output=True,env=dict(os.environ,SQLCMDPASSWORD=password))
     if check.returncode or check.stdout.strip()!='FlightsDW:1': raise RuntimeError('Table gold.Fact_Flights non visible avec le compte dédié dans FlightsDW.')
     print('SQL Server : compte Gold en lecture seule et table Fact_Flights vérifiés.')
     return password
@@ -147,7 +148,7 @@ def main():
         auth=api('POST','/session',{'username':email,'password':password})
     else:
         if password!=getpass.getpass('Confirme le mot de passe : '): raise RuntimeError('Mots de passe différents.')
-        auth=api('POST','/setup',{'token':props['setup-token'],'user':{'first_name':'BI','last_name':'Vols','email':email,'password':password},'prefs':{'site_name':'BI Vols','site_locale':'fr','allow_tracking':False}})
+        auth=api('POST','/setup',{'token':props['setup-token'],'user':{'first_name':'BI','last_name':'Vols','email':email,'password':password},'prefs':{'site_name':'BI Vols','site_locale':'fr'}})
     SESSION=auth['id']; print('Metabase : authentification réussie.')
     dbpass=sql_reader()
     dbid=connect_database(props,dbpass)
@@ -165,7 +166,15 @@ def main():
     col=unique(items(api('GET','/collection')),COLLECTION)
     if col is None: col=api('POST','/collection',{'name':COLLECTION,'description':'Analyse reproductible des 3 millions de vols','color':'#509EE3'})
     cid=col['id']; existing=items(api('GET',f'/collection/{cid}/items'))
-    dash=unique([x for x in existing if x.get('model')=='dashboard'],DASH)
+    dashboards=[x for x in existing if x.get('model')=='dashboard']
+    optimise=unique(dashboards,DASH_OPTIMISE)
+    dash=unique(dashboards,DASH)
+    if optimise and dash:
+        raise RuntimeError('Deux dashboards BI Vols existent. Garder la version à utiliser dans la collection avant de relancer.')
+    if optimise:
+        did=optimise['id']
+        print(f'Parité : 17/17. Dashboard existant : {BASE}/dashboard/{did}')
+        return did
     if dash is None: dash=api('POST','/dashboard',{'name':DASH,'description':'KPI alignés sur Power BI. Données 2019 à août 2023.','collection_id':cid})
     did=dash['id']; current=api('GET',f'/dashboard/{did}'); old={x.get('card_id'):x for x in current.get('dashcards',[]) if x.get('card_id')}
     existing=items(api('GET',f'/collection/{cid}/items'))
@@ -196,9 +205,10 @@ def main():
     actual=api('GET',f'/dashboard/{did}'); actualids={x.get('card_id') for x in actual.get('dashcards',[])}
     if actualids!=wanted: raise RuntimeError('Relecture dashboard : ensemble des questions inattendu.')
     output=ROOT/'evidence'/'metabase'; output.mkdir(parents=True,exist_ok=True)
-    (output/'parite.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+    (output/'parite.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     print(f'Parité : 17/17. Dashboard : {len(cards)} visuels confirmés par API.')
-    print(f'http://localhost:3000/dashboard/{did}')
+    print(f'Dashboard : {BASE}/dashboard/{did}')
+    return did
 
 if __name__=='__main__':
     try: main()

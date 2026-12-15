@@ -2,13 +2,13 @@
 """Mesurer les trois couches et verifier l'etoile sans table de lots."""
 from pathlib import Path
 import json,sys,argparse,re
-from sqlutil import call
+from sqlutil import CONFIG, query as requete
 R=Path(__file__).resolve().parents[1]
 a=argparse.ArgumentParser();a.add_argument('name',nargs='?',default='courant');a.add_argument('--database',default='FlightsDW');args=a.parse_args();db=args.database
-assert re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*',db)
+if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*',db) or not re.fullmatch(r'[A-Za-z0-9_-]+',args.name):
+ a.error('Nom de base ou de rapport invalide.')
 def query(sql):
- out=call('SET NOCOUNT ON; '+sql+' FOR JSON PATH;',database=db)
- return json.loads(''.join(out[out.index('['):].splitlines())) if out.strip() else []
+ return requete(sql,database=db)
 m=query("""SELECT
  (SELECT COUNT_BIG(*) FROM bronze.Flights) lignes_csv,
  (SELECT COUNT_BIG(*) FROM silver.Candidats) candidats,
@@ -36,7 +36,7 @@ m=query("""SELECT
 m['doublons_dans_fichier']=m['lignes_csv']-m['rejets']-m['vols_uniques_silver']
 m['dimensions']=query("SELECT 'Date' dimension,(SELECT COUNT_BIG(*) FROM bronze.Dim_Date) bronze,(SELECT COUNT_BIG(*) FROM silver.Dim_Date) silver,(SELECT COUNT_BIG(*) FROM gold.Dim_Date) gold UNION ALL SELECT 'Compagnie',(SELECT COUNT_BIG(*) FROM bronze.Dim_Airline),(SELECT COUNT_BIG(*) FROM silver.Dim_Airline),(SELECT COUNT_BIG(*) FROM gold.Dim_Airline) UNION ALL SELECT 'Aeroport',(SELECT COUNT_BIG(*) FROM bronze.Dim_Airport),(SELECT COUNT_BIG(*) FROM silver.Dim_Airport),(SELECT COUNT_BIG(*) FROM gold.Dim_Airport) UNION ALL SELECT 'Heure',(SELECT COUNT_BIG(*) FROM bronze.Dim_Time),(SELECT COUNT_BIG(*) FROM silver.Dim_Time),(SELECT COUNT_BIG(*) FROM gold.Dim_Time) UNION ALL SELECT 'Annulation',(SELECT COUNT_BIG(*) FROM bronze.Dim_Cancellation),(SELECT COUNT_BIG(*) FROM silver.Dim_Cancellation),(SELECT COUNT_BIG(*) FROM gold.Dim_Cancellation)")
 m['motifs_rejets']=query('SELECT motif,COUNT_BIG(*) nombre FROM silver.Rejets GROUP BY motif')
-rates_sql=(R/'sql/91_taux_compagnie.sql').read_text().replace('USE FlightsDW;','').strip().rstrip(';');m['taux_compagnies']=query(rates_sql)
+rates_sql=(R/'sql/91_taux_compagnie.sql').read_text(encoding='utf-8').replace('USE FlightsDW;','').strip().rstrip(';');m['taux_compagnies']=query(rates_sql)
 m['vol_exemple']=query("""SELECT b.ligne_source,b.FL_DATE date_brute,b.DEP_DELAY retard_brut,
  s.FL_DATE date_silver,s.DEP_DELAY retard_silver,s.ARR_DELAY arrivee_silver,
  g.flight_id,g.DEP_DELAY retard_gold,g.ARR_DELAY arrivee_gold,a.airline_code,o.airport_code origine,z.airport_code destination
@@ -54,10 +54,10 @@ assert m['lignes_csv']==m['candidats']==m['vols_uniques_silver']+m['rejets']+m['
 if args.name in ['complet','relance','final']:
  assert m['lignes_csv']==m['vols_uniques_silver']==m['faits_gold']==3000000
  assert m['annulations']==79140 and m['taux_annulation']==2.638
- source=json.loads((R/'evidence/source_profile.json').read_text())
+ source=json.loads((R/'evidence/source_profile.json').read_text(encoding='utf-8'))
  for k in ['null_dep','null_arr','negative_dep','negative_arr']:assert m[k]==source[k],(k,m[k],source[k])
- assert m['taux_compagnies']==json.loads((R/'evidence/validation_simple/reference_compagnies.json').read_text())
+ assert m['taux_compagnies']==json.loads((R/'evidence/validation_simple/reference_compagnies.json').read_text(encoding='utf-8'))
  assert len(m['vol_exemple'])==1 and m['vol_exemple'][0]['retard_gold']==-4 and m['vol_exemple'][0]['arrivee_gold']==-14
 if args.name=='extrait':assert m['lignes_csv']==m['vols_uniques_silver']==m['faits_gold']==10000 and m['rejets']==0
 if args.name=='robustesse':assert m['lignes_csv']==5 and m['rejets']==3 and m['vols_uniques_silver']==1 and m['doublons_dans_fichier']==1
-m['database']=db;m['validation']='OK';dest=R/'evidence/validation_simple'/(args.name+'.json');dest.write_text(json.dumps(m,indent=2,ensure_ascii=False));print(json.dumps(m,indent=2,ensure_ascii=False))
+m['database']=db;m['validation']='OK';dest=CONFIG.parent/'validation'/(args.name+'.json');dest.parent.mkdir(exist_ok=True);dest.write_text(json.dumps(m,indent=2,ensure_ascii=False),encoding='utf-8');print(json.dumps(m,indent=2,ensure_ascii=False))

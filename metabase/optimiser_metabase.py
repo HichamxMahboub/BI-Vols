@@ -6,8 +6,7 @@ import argparse, copy, datetime, getpass, json, os, re, sys, uuid
 from pathlib import Path
 import configurer_metabase_v2 as mb
 
-DID=int(os.getenv('METABASE_DASHBOARD_ID','2'))
-TITLE='BI Vols - Performance aérienne'
+TITLE=mb.DASH_OPTIMISE
 TABS=['Vue générale','Ponctualité et retards','Compagnies aériennes','Aéroports et itinéraires','Annulations et déroutements']
 FILTERS=[
  ('annee','Année','number','number/=','EXISTS (SELECT 1 FROM gold.Dim_Date fd WHERE fd.date_key=f.date_key AND fd.[year] = {{annee}})'),
@@ -44,7 +43,7 @@ def execute(db,sql,values=None):
 def write_json(path,obj):
     path.parent.mkdir(parents=True,exist_ok=True)
     fd=os.open(path,os.O_CREAT|os.O_TRUNC|os.O_WRONLY,0o600)
-    with os.fdopen(fd,'w') as f: json.dump(obj,f,ensure_ascii=False,indent=2)
+    with os.fdopen(fd,'w',encoding='utf-8') as f: json.dump(obj,f,ensure_ascii=False,indent=2)
 
 def card_body(card):
     return {k:card[k] for k in ('dataset_query','description','visualization_settings','parameters','parameter_mappings') if k in card}
@@ -81,13 +80,20 @@ def layout(d,byname):
     return {'name':TITLE,'description':'3 millions de vols, janvier 2019 à août 2023. Ponctualité : vols évaluables avec écart à l’arrivée inférieur à 15 minutes. Filtres : année et codes compagnies/aéroports (ex. ATL).','tabs':tabs,'parameters':params,'dashcards':cards}
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__); parser.add_argument('--restore',type=Path); args=parser.parse_args()
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--restore',type=Path)
+    parser.add_argument('--dashboard-id',type=int,default=os.getenv('METABASE_DASHBOARD_ID','2'))
+    args=parser.parse_args()
     if mb.api('GET','/health').get('status')!='ok': raise RuntimeError('Metabase non disponible.')
     email=input('Adresse e-mail administrateur Metabase : ').strip(); pwd=getpass.getpass('Mot de passe : '); mb.SENSITIVE.append(pwd)
     mb.SESSION=mb.api('POST','/session',{'username':email,'password':pwd})['id']
     if args.restore:
-        backup=json.loads(args.restore.read_text()); restore(backup); return
-    d=mb.api('GET',f'/dashboard/{DID}')
+        backup=json.loads(args.restore.read_text(encoding='utf-8')); restore(backup); return
+    optimiser(args.dashboard_id)
+
+
+def optimiser(did):
+    d=mb.api('GET',f'/dashboard/{did}')
     if d['name'] not in (mb.DASH,TITLE): raise RuntimeError('Dashboard inattendu; arrêt.')
     byname={}; originals=[]
     for dc in d['dashcards']:
@@ -136,14 +142,14 @@ def main():
             changed.append(c)
             mb.api('PUT',f"/card/{c['id']}",{'dataset_query':query(dbid,sql),'visualization_settings':settings,'description':'Analyse Gold filtrable : '+name})
             print('Graphique :',name)
-        dashboard_attempted=True; mb.api('PUT',f'/dashboard/{DID}',body)
-        actual=mb.api('GET',f'/dashboard/{DID}')
+        dashboard_attempted=True; mb.api('PUT',f'/dashboard/{did}',body)
+        actual=mb.api('GET',f'/dashboard/{did}')
         if len(actual.get('tabs',[]))!=5 or len(actual.get('dashcards',[]))!=24 or len(actual.get('parameters',[]))!=4 or any(len(c.get('parameter_mappings',[]))!=4 for c in actual['dashcards']):
             raise RuntimeError('Relecture du dashboard non conforme.')
         if {c['card_id'] for c in actual['dashcards']}!={c['card_id'] for c in body['dashcards']}: raise RuntimeError('Identifiants de questions modifiés.')
         # Check actual saved-question endpoint with mapped dashboard filter, not only ad hoc query.
         dc=next(c for c in actual['dashcards'] if c['card_id']==lookup['Nb Vols']['id'])
-        res=mb.api('POST',f"/dashboard/{DID}/dashcard/{dc['id']}/card/{dc['card_id']}/query",{'parameters':[{'id':'annee','type':'number/=','value':sample[0]}]})
+        res=mb.api('POST',f"/dashboard/{did}/dashcard/{dc['id']}/card/{dc['card_id']}/query",{'parameters':[{'id':'annee','type':'number/=','value':sample[0]}]})
         val=res['data']['rows'][0][0]
         if res.get('status')!='completed' or val!=checks[0]['observe']: raise RuntimeError('Filtre année via dashboard non conforme.')
         print('Filtre Année via le dashboard : OK.')
@@ -153,11 +159,11 @@ def main():
             try: mb.api('PUT',f"/card/{c['id']}",card_body(c))
             except Exception as ex: print('Restauration question incomplète :',c['id'],str(ex)[:200],file=sys.stderr)
         if dashboard_attempted:
-            try: mb.api('PUT',f'/dashboard/{DID}',dash_body(d))
+            try: mb.api('PUT',f'/dashboard/{did}',dash_body(d))
             except Exception as ex: print('Restauration dashboard incomplète :',str(ex)[:200],file=sys.stderr)
         print(f'Sauvegarde disponible : {backup}',file=sys.stderr); raise
-    write_json(mb.ROOT/'evidence'/'metabase'/'optimisation.json',{'dashboard_id':DID,'tabs':5,'cards':24,'filters':checks,'parite':17,'dashboard_year_filter':val})
-    print('Succès : 5 onglets, 24 visuels, 4 filtres, 96 liaisons.'); print('http://localhost:3000/dashboard/2')
+    write_json(mb.ROOT/'evidence'/'metabase'/'optimisation.json',{'dashboard_id':did,'tabs':5,'cards':24,'filters':checks,'parite':17,'dashboard_year_filter':val})
+    print('Succès : 5 onglets, 24 visuels, 4 filtres, 96 liaisons.'); print(f'{mb.BASE}/dashboard/{did}')
 
 if __name__=='__main__':
     try: main()
